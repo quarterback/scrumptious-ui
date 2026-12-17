@@ -1,0 +1,32 @@
+{
+  "name": "ux-writing",
+  "version": "0.1.0",
+  "description": "Interface copy rules for AI agents: an Agent Skill for writing and auditing UX writing, microcopy, error messages and UI interaction language.",
+  "license": "CC0-1.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/quarterback/ux-writing.git"
+  },
+  "homepage": "https://github.com/quarterback/ux-writing#readme",
+  "keywords": [
+    "ux-writing",
+    "content-design",
+    "microcopy",
+    "interface-copy",
+    "error-messages",
+    "style-guide",
+    "agent-skill",
+    "writing"
+  ],
+  "files": [
+    "skills",
+    "README.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "bugs": {
+    "url": "https://github.com/quarterback/ux-writing/issues"
+  }
+}
