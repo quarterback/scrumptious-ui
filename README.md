@@ -1,14 +1,18 @@
 # ux-writing
 
-**Interface copy rules for AI agents.** A reusable Agent Skill for writing and auditing the functional text of a product: buttons, labels, error messages, empty states, form hints, calls to action, onboarding and help text.
+**Use ux-writing to help an AI assistant write and review the words people see in an app or on a website.**
 
-The skill combines condensed, source-linked interpretations of three references:
+Suppose a form accepts only PDF files. Someone tries to upload a photo and sees “Invalid file.” The skill can suggest a message that explains how to fix the problem, such as “Save your photo as a PDF and upload it again.”
 
-- [Material Design 3 content design](https://m3.material.io/foundations/content-design): concise, clear, useful interface text.
-- [Microsoft Style Guide, describing interactions with the UI](https://learn.microsoft.com/en-us/style-guide/procedures-instructions/describing-interactions-with-ui): a verb taxonomy for procedures and help content (select vs. choose vs. enter vs. turn on/off, the `>` path convention).
-- [Shopify's microcopy guide](https://www.shopify.com/enterprise/blog/how-to-write-microcopy-that-influences-customers-even-if-they-don-t-read-it): hesitation-point copy, the acknowledge-explain-instruct error pattern, commitment transparency and compliance placement.
+The skill reviews button labels, form instructions, error messages and other text on the screen. For each problem, it shows the original wording, explains what could confuse someone and suggests a replacement.
 
-For prose-level style, voice and evidence rules, pair it with [prosekeep](https://github.com/quarterback/prosekeep). For general plain-language defaults, see [plain-language-default](https://www.npmjs.com/package/plain-language-default). ux-writing governs interface strings only.
+It draws on three guides:
+
+- [Material Design 3](https://m3.material.io/foundations/content-design) for clear labels and instructions.
+- [Microsoft Style Guide](https://learn.microsoft.com/en-us/style-guide/procedures-instructions/describing-interactions-with-ui) for describing actions such as selecting an option or entering text.
+- [Shopify’s microcopy guide](https://www.shopify.com/enterprise/blog/how-to-write-microcopy-that-influences-customers-even-if-they-don-t-read-it) for explaining errors and what happens when someone continues.
+
+For longer documents, use [Prosekeep](https://github.com/quarterback/prosekeep) to apply your house style or [plain-language-default](https://www.npmjs.com/package/plain-language-default) for general writing instructions.
 
 ## Install
 
