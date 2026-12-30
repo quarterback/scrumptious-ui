@@ -1,6 +1,6 @@
 # Visual design
 
-Give the screen its own type, color and finish. Every color and size comes from shared tokens, every text color passes WCAG 2.2 AA, and nothing looks like the default output of an AI tool or a component library. Colors come from a published color system and fonts from a published font library, so the result always rests on real, tested scales.
+Give the screen its own type, color and finish. Every color and size comes from shared tokens, every text color passes WCAG 2.2 AA, and nothing looks like the default output of an AI tool or a component library.
 
 This guide works in any stack. The tokens come out as CSS custom properties, shadcn/ui theme variables, a Tailwind CSS v4 theme or design tokens in JSON. Fonts load from npm through Fontsource or from Fontshare.
 
@@ -19,9 +19,9 @@ Agents pick the same colors and fonts every time, so don't choose them yourself.
 node skills/scrumptious-ui/scripts/style.cjs
 ```
 
-It reads the project name from `package.json`, or the folder name, and uses it as the seed. The same project always gets the same three options, one each from Radix Colors, IBM Carbon and Open Color. Each option uses two color scales from its system: one neutral scale for backgrounds, text and borders, and one accent scale for actions, links and focus. The system's red, green and amber or yellow scales appear only in status messages. Each option has a light theme and a dark theme, a font pairing and a type scale, and the report lists the contrast for every pair.
+It reads the project name from `package.json`, or the folder name, and uses it as the seed. The same project always gets the same three options. Each option uses two color systems: a neutral for backgrounds, text and borders, tinted slightly toward the accent, and one accent for actions, links and focus. Red, green and amber appear only in status messages. Every color is checked against WCAG 2.2 AA before the option is offered. Each option has a light theme and a dark theme, a font pairing and a type scale, and the report lists the contrast for every pair.
 
-- When the project already has a brand color, pass it with `--brand=#RRGGBB`. Every option then uses the accent scale closest to that color.
+- When the project already has a brand color, pass it with `--brand=#RRGGBB`. Every option then keeps it as the accent.
 - Pass `--scale=app` for tools and dashboards, `--scale=site` for marketing pages and sites, and `--scale=editorial` for long reading.
 
 1. Choose the option that fits the subject and the people using it. A bakery, a clinic and a trading tool should not look alike. When the owner is available, show all three and let them choose. Otherwise pick one and give the reason in your report.
@@ -79,9 +79,9 @@ Each color has one job, and the token name says what it is. Components use the r
 | `danger`, `success`, `warning` and their tints | Status text and backgrounds |
 | `chart-1` to `chart-5` | Data marks, at 3:1 against the ground |
 
-1. Use two color scales: one neutral and one accent, from the same system. Don't add a second accent. Status colors appear only on status messages.
+1. Use two color systems: one neutral and one accent. Don't add a second accent. Status colors appear only on status messages.
 2. Show status with words and an icon too. Color alone never carries meaning.
-3. Build the dark theme from the same roles and scales. Don't invert colors by hand.
+3. Build the dark theme from the same roles and colors. Don't invert colors by hand.
 4. Put fills behind text only in the pairs the generator checked. If you need a new pair, measure it.
 5. Buttons stand out from the page at 3:1 or more, and their text reaches 4.5:1.
 6. Use gradients only when the owner asks for them.

@@ -7,10 +7,8 @@ const { tmpdir } = require('node:os');
 const script = join(__dirname, '../skills/scrumptious-ui/scripts/style.cjs');
 const { generate, contrast, color } = require(script);
 const fonts = require('../skills/scrumptious-ui/assets/fonts.json');
-const { systems } = require('../skills/scrumptious-ui/assets/colors.json');
 
 assert.equal(contrast(color(1, 0, 0), color(0, 0, 0)).toFixed(0), '21');
-assert.equal(new Set(generate({ name: 'three-systems' }).options.map(o => o.colors.system)).size, 3);
 assert.deepEqual(generate({ name: 'harbor-bakery' }), generate({ name: 'harbor-bakery' }));
 assert.notDeepEqual(generate({ name: 'harbor-bakery' }).options[0].light.roles.primary,
   generate({ name: 'harbor-bakery', seed: 'second look' }).options[0].light.roles.primary);
@@ -29,14 +27,12 @@ for (let i = 0; i < 40; i++) {
       const g = o.light.roles.ground;
       assert.ok(!(g.l > 0.86 && g.h >= 45 && g.h <= 115 && g.c > 0.005 && g.c < 0.06), `cream ground in project-${i}`);
     }
-    // Two color systems at most: every role outside status comes from the neutral or accent scale.
-    const sys = systems.find(x => x.name === o.colors.system);
-    const allowed = new Set([sys.white, sys.black, ...Object.values(sys.neutrals[o.colors.neutral]).flat(),
-      ...Object.values(sys.accents[o.colors.accent]).filter(Array.isArray).flat()].filter(Boolean).map(h => h.toLowerCase()));
+    // Two color systems at most: outside status roles, every color is the accent hue or a near neutral.
     for (const t of [o.light, o.dark]) {
       for (const [role, c] of Object.entries(t.roles)) {
         if (/danger|success|warning/.test(role)) continue;
-        assert.ok(allowed.has(c.hex), `${role} ${c.hex} is outside ${o.colors.neutral} and ${o.colors.accent} in project-${i}`);
+        const off = Math.abs(((c.h - o.hue + 540) % 360) - 180);
+        assert.ok(c.c < 0.04 || off < 2, `${role} ${c.hex} adds a third color in project-${i}`);
       }
     }
     for (const f of Object.values(o.fonts)) assert.ok(!avoid.has(f.name));
@@ -50,7 +46,7 @@ assert.ok(sizes.size <= 7, 'seven sizes or fewer');
 const lifted = generate({ name: 'lavender-studio', allow: ['purple'] });
 assert.ok(lifted.options.length === 3);
 // A brand color picks the closest accent scale in every option.
-for (const o of generate({ name: 'brand-check', brand: '#f95fab' }).options) assert.match(o.colors.accent, /pink|crimson|magenta|ruby/);
+for (const o of generate({ name: 'brand-check', brand: '#f95fab' }).options) assert.ok(Math.abs(((o.hue - 354 + 540) % 360) - 180) < 25, 'brand hue kept');
 
 // The seed comes from package.json when no name is given.
 const dir = mkdtempSync(join(tmpdir(), 'style-test-'));
@@ -72,4 +68,4 @@ try {
 } finally {
   rmSync(dir, { recursive: true, force: true });
 }
-console.log(`Style generator passed ${options} options: real color systems, two scales, contrast, bans, fonts, seven sizes and four formats`);
+console.log(`Style generator passed ${options} options: two color systems, contrast, bans, fonts, seven sizes and four formats`);

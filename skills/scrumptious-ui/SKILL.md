@@ -16,7 +16,7 @@ Before any screen gets styled, the project needs a shared responsive grid, a typ
 
 - **Grid:** one shell from 320px to wide desktop, with spans, gaps, margins and what happens at each width. Follow the [grid guide](references/grid.md).
 - **Type:** named roles from display to small, seven sizes or fewer, fitted to the kind of screen, with line heights and line length. Every piece of text uses a role. Follow step 3 of the [visual design guide](references/visual.md#step-3-set-the-type-system).
-- **Color:** one neutral and one accent scale from a published color system, with every pair passing WCAG 2.2 AA. Follow step 4 of the [visual design guide](references/visual.md#step-4-use-color-by-role).
+- **Color:** two color systems, one neutral and one accent, with every pair passing WCAG 2.2 AA. Follow step 4 of the [visual design guide](references/visual.md#step-4-use-color-by-role).
 
 ## Decide what the work needs
 

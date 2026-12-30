@@ -1,8 +1,8 @@
-# After action record: real color systems, fitted type and two new rules
+# After action record: calmer palettes, fitted type and two new rules
 
 ## Intent
 
-Make generated palettes calmer and dependable by building them from published color systems, keep type in proportion to the screen, and make two rules explicit: no eyebrow labels and alt text on every image.
+Make generated palettes calmer and limited to two color systems, keep type in proportion to the screen, and make two rules explicit: no eyebrow labels and alt text on every image.
 
 ## What happened
 
@@ -23,3 +23,10 @@ Make generated palettes calmer and dependable by building them from published co
 ## Still to do
 
 - Publish the next npm release.
+
+## Follow-up: invented palettes restored
+
+- Building palettes only from Radix Colors, IBM Carbon and Open Color went further than intended. The generator invents its colors again, from a seeded random hue, so it still avoids the colors agents favor.
+- The other changes stay: every palette passes the WCAG checks before it's offered, it uses two color systems (a neutral tinted toward the accent, plus the accent), status colors appear only in status roles, buttons reach 3:1 against the page, and accent chroma stays between 0.1 and 0.17 so colors read calmer. Chart marks use the accent and the neutral at different lightness instead of new hues.
+- `assets/colors.json` and `tools/build-colors.cjs` are removed. `--brand=#RRGGBB` now keeps the brand color's own hue as the accent.
+- `tests/style.cjs` checks that every color outside status roles is the accent hue or a near neutral.

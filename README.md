@@ -58,7 +58,7 @@ Agents tend to reach for the same cream backgrounds, purple gradients and Inter.
 node .claude/skills/scrumptious-ui/scripts/style.cjs
 ```
 
-It seeds itself from the project name, so a project always gets the same three options. Each option takes one neutral and one accent scale from a published color system (Radix Colors, IBM Carbon or Open Color), with light and dark themes. It adds a font pairing from more than 80 free fonts on Fontshare and Fontsource and a seven size type scale fitted to the kind of screen. Every text color passes WCAG 2.2 AA, and the report shows each ratio. Pass `--brand=#RRGGBB` to keep an existing brand color. Print one option for your stack with `--option=2` and `--format=css`, `shadcn`, `tailwind` or `tokens`. Your agent chooses the option that suits the project, or asks you.
+It seeds itself from the project name, so a project always gets the same three options. Each option has two color systems, a neutral and one accent, with light and dark themes. It adds a font pairing from more than 80 free fonts on Fontshare and Fontsource and a seven size type scale fitted to the kind of screen. Every text color passes WCAG 2.2 AA, and the report shows each ratio. Pass `--brand=#RRGGBB` to keep an existing brand color. Print one option for your stack with `--option=2` and `--format=css`, `shadcn`, `tailwind` or `tokens`. Your agent chooses the option that suits the project, or asks you.
 
 ## Check a layout
 
