@@ -54,6 +54,10 @@ npx skills add quarterback/ux-writing --skill interface-editing
 
 Both are first drafts and have not been tested on a project yet.
 
+## Profile starter
+
+[Profile starter](profile-starter/) is a page that looks like a 2005 social network profile. People change its themes and colors, drag its blocks around and add a music player, then see the HTML and CSS they made. It needs no agent.
+
 ## License
 
 CC0-1.0. The referenced guides belong to their authors; these modules are independent, condensed interpretations with links to the originals.
