@@ -39,15 +39,125 @@ function findArrowGlyphs() {
   return hits;
 }
 
+// Runs inside each rendered frame. Measures text contrast, control edges and target sizes
+// against WCAG 2.2 AA. Reports element names and figures without copying page text.
+function findAccessIssues() {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 1;
+  const paint = canvas.getContext('2d', { willReadFrequently: true });
+  const rgba = value => {
+    paint.clearRect(0, 0, 1, 1);
+    paint.fillStyle = '#000';
+    paint.fillStyle = value;
+    paint.fillRect(0, 0, 1, 1);
+    const [r, g, b, a] = paint.getImageData(0, 0, 1, 1).data;
+    return [r, g, b, a / 255];
+  };
+  const over = (top, under) => {
+    const a = top[3];
+    return [0, 1, 2].map(i => top[i] * a + under[i] * (1 - a)).concat(1);
+  };
+  const lum = c => {
+    const [r, g, b] = c.slice(0, 3).map(v => v / 255).map(v => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const ratio = (a, b) => {
+    const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
+    return Math.round(((hi + 0.05) / (lo + 0.05)) * 100) / 100;
+  };
+  const hex = c => '#' + c.slice(0, 3).map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
+  const name = el => el.localName + (el.id ? '#' + el.id : '') +
+    (typeof el.className === 'string' && el.className.trim() ? '.' + el.className.trim().split(/\s+/).slice(0, 2).join('.') : '');
+  // The color behind an element, or null when an image or gradient makes it unknowable.
+  function backdrop(el) {
+    const layers = [];
+    for (let node = el; node && node.nodeType === 1; node = node.parentElement || (node.getRootNode() && node.getRootNode().host)) {
+      const style = getComputedStyle(node);
+      if (style.backgroundImage !== 'none') return null;
+      const bg = rgba(style.backgroundColor);
+      if (bg[3] > 0) layers.push(bg);
+      if (bg[3] >= 1) break;
+    }
+    let base = rgba(getComputedStyle(document.documentElement).backgroundColor);
+    if (base[3] < 1) base = over(base, [255, 255, 255, 1]);
+    return layers.reverse().reduce((under, top) => over(top, under), base);
+  }
+  const opacity = el => {
+    let value = 1;
+    for (let node = el; node && node.nodeType === 1; node = node.parentElement) value *= Number(getComputedStyle(node).opacity);
+    return value;
+  };
+  const contrast = [], unknown = [], edges = [], targets = [];
+  const seen = new Set();
+  function visit(root) {
+    for (const el of root.querySelectorAll('*')) {
+      if (el.shadowRoot) visit(el.shadowRoot);
+      if (el.closest('script,style,template,noscript,svg')) continue;
+      if (!el.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue;
+      const disabled = el.closest(':disabled,[aria-disabled="true"],[inert]');
+      const hasText = [...el.childNodes].some(n => n.nodeType === Node.TEXT_NODE && n.nodeValue.trim()) ||
+        (el.matches('input:not([type=hidden],[type=checkbox],[type=radio],[type=range],[type=color],[type=file]),textarea,select') && (el.value || el.placeholder));
+      if (hasText && !disabled) {
+        const style = getComputedStyle(el);
+        const fg = rgba(style.color);
+        const back = backdrop(el);
+        const size = parseFloat(style.fontSize);
+        const large = size >= 24 || (size >= 18.66 && Number(style.fontWeight) >= 700);
+        const need = large ? 3 : 4.5;
+        if (fg[3] === 0) { /* text drawn by a background clip, checked by eye */ }
+        else if (!back) unknown.push({ element: name(el) });
+        else {
+          const text = over([fg[0], fg[1], fg[2], fg[3] * opacity(el)], back);
+          const value = ratio(text, back);
+          const key = [name(el), hex(text), hex(back)].join(' ');
+          if (value < need && !seen.has(key)) {
+            seen.add(key);
+            contrast.push({ element: name(el), ratio: value, need, color: hex(text), background: hex(back), fontSize: size });
+          }
+        }
+      }
+      if (el.matches('input:not([type=hidden],[type=checkbox],[type=radio],[type=range],[type=color],[type=submit],[type=button],[type=reset],[type=image]),select,textarea') && !disabled) {
+        const style = getComputedStyle(el);
+        const parent = el.parentElement ? backdrop(el.parentElement) : null;
+        if (parent) {
+          const own = over(rgba(style.backgroundColor), parent);
+          const sides = ['Top', 'Right', 'Bottom', 'Left']
+            .filter(side => parseFloat(style['border' + side + 'Width']) > 0 && style['border' + side + 'Style'] !== 'none')
+            .map(side => ratio(over(rgba(style['border' + side + 'Color']), parent), parent));
+          const best = Math.max(ratio(own, parent), ...sides, 0);
+          if (best < 3) edges.push({ element: name(el), ratio: best, need: 3 });
+        }
+      }
+      if (el.matches('a[href],button,input:not([type=hidden]),select,textarea,summary,[role=button],[role=link],[role=tab],[role=checkbox],[role=radio],[role=switch],[role=menuitem]') && !disabled) {
+        const box = el.getBoundingClientRect();
+        const inline = el.localName === 'a' && getComputedStyle(el).display === 'inline' &&
+          el.parentElement && el.parentElement.textContent.trim().length > el.textContent.trim().length;
+        // A checkbox or radio button counts its label as part of the target.
+        const labelled = el.labels && [...el.labels].some(label => {
+          const area = label.getBoundingClientRect();
+          return area.width >= 24 && area.height >= 24;
+        });
+        if (!inline && !labelled && box.width > 0 && (box.width < 24 || box.height < 24)) {
+          targets.push({ element: name(el), width: Math.round(box.width), height: Math.round(box.height) });
+        }
+      }
+    }
+  }
+  visit(document);
+  return { contrast, unknown: unknown.length, edges, targets };
+}
+
 async function run([target, ...options]) {
-  if (!target) throw Error('Provide a local page URL, optionally --breaks=640,920 and --out=directory');
+  if (!target) throw Error('Provide a local page URL, optionally --breaks=640,920, --out=directory and --scheme=dark');
   const url = new URL(target);
   if (!['http:', 'https:', 'file:'].includes(url.protocol)) throw Error('Use http, https or file');
   const widths = new Set([320, 390, 540, 896, 1152, 1360, 1600]);
   const breaks = [768, 1024, 1280, 1440];
   let out;
+  let scheme = 'light';
   for (const option of options) {
     if (option.startsWith('--out=') && option.length > 6) out = option.slice(6);
+    else if (option === '--scheme=dark' || option === '--scheme=light') scheme = option.slice(9);
     else if (/^--breaks=\d+(,\d+)*$/.test(option)) breaks.push(...option.slice(9).split(',').map(Number));
     else throw Error('Unknown or invalid option ' + option);
   }
@@ -62,7 +172,7 @@ async function run([target, ...options]) {
   const results = [];
   try {
     for (const width of [...widths].sort((a, b) => a - b)) {
-      const page = await browser.newPage({ viewport: { width, height: 900 } });
+      const page = await browser.newPage({ viewport: { width, height: 900 }, colorScheme: scheme });
       page.setDefaultTimeout(15000);
       const errors = [];
       page.on('pageerror', error => errors.push(error.message));
@@ -74,18 +184,24 @@ async function run([target, ...options]) {
         return { title: document.title, overflow: root.scrollWidth - root.clientWidth, height: root.scrollHeight };
       });
       const arrowGlyphs = [];
+      const access = { contrast: [], unknownBackgrounds: 0, controlEdges: [], smallTargets: [] };
       for (const [frame, context] of page.frames().entries()) {
         for (const hit of await context.evaluate(findArrowGlyphs)) arrowGlyphs.push({ frame, ...hit });
+        const found = await context.evaluate(findAccessIssues);
+        access.contrast.push(...found.contrast.map(hit => ({ frame, ...hit })));
+        access.controlEdges.push(...found.edges.map(hit => ({ frame, ...hit })));
+        access.smallTargets.push(...found.targets.map(hit => ({ frame, ...hit })));
+        access.unknownBackgrounds += found.unknown;
       }
       if (out) await page.screenshot({ path: path.join(out, width + '.png') });
-      results.push({ width, ...metrics, arrowGlyphs, errors });
+      results.push({ width, scheme, ...metrics, arrowGlyphs, ...access, errors });
       await page.close();
     }
   } finally {
     await browser.close();
   }
   console.log(JSON.stringify(results, null, 2));
-  if (results.some(row => row.overflow > 0 || row.errors.length || row.arrowGlyphs.length)) process.exitCode = 1;
+  if (results.some(row => row.overflow > 0 || row.errors.length || row.arrowGlyphs.length || row.contrast.length)) process.exitCode = 1;
 }
 run(process.argv.slice(2)).catch(error => {
   console.error(error.message);

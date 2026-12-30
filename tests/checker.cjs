@@ -41,10 +41,35 @@ try {
   assert.deepEqual(controls.filter(row => row.arrowGlyphs.length).map(row => row.width), [680]);
   assert.deepEqual(controls.find(row => row.width === 680).arrowGlyphs.map(hit => hit.source),
     ['text', 'aria-label', '::after', 'text', 'value', 'text']);
+  // Contrast fails the run. Control edges and small targets are reported for review.
+  writeFileSync(sample, `<!doctype html><title>Contrast</title>
+    <style>
+      body { background: #fff; color: #1a1a1a }
+      .faint { color: #999 }
+      .big { color: #888; font-size: 32px }
+      .over { background: #222; color: #444 }
+      input { border: 1px solid #e5e5e5; background: #fff; padding: 8px }
+      .tiny { display: inline-block; width: 16px; height: 16px; padding: 0; border: 0 }
+      @media (prefers-color-scheme: dark) { body { background: #111; color: #333 } }
+    </style>
+    <p>Readable</p><p class="faint">Faint</p><p class="big">Large</p><p class="over">Dark on dark</p>
+    <button disabled class="faint">Disabled</button>
+    <label>Email <input value="a@example.com"></label>
+    <button class="tiny" aria-label="Close">x</button>
+    <p>Read the <a href="#">full terms</a> before you pay.</p>`);
+  const access = check(sample, 1).find(row => row.width === 390);
+  assert.deepEqual(access.contrast.map(hit => hit.element).sort(), ['p.faint', 'p.over']);
+  assert.equal(access.contrast.find(hit => hit.element === 'p.faint').ratio, 2.85);
+  assert.deepEqual(access.controlEdges.map(hit => hit.element), ['input']);
+  assert.deepEqual(access.smallTargets.map(hit => hit.element), ['button.tiny']);
+  const dark = spawnSync(process.execPath, [cli, pathToFileURL(sample).href, '--scheme=dark'], { encoding:'utf8', timeout:90000 });
+  assert.equal(dark.status, 1);
+  assert.ok(JSON.parse(dark.stdout).every(row => row.scheme === 'dark' && row.contrast.some(hit => hit.element === 'p')));
   const passed = check(join(__dirname, '../skills/scrumptious-ui/assets/reference.html'), 0);
   assert.equal(passed.length, 22);
-  assert.ok(passed.every(row => row.overflow === 0 && !row.arrowGlyphs.length && row.errors.length === 0));
-  console.log('CLI detected isolated overflow and arrow glyphs and passed all 22 reference widths');
+  assert.ok(passed.every(row => row.overflow === 0 && !row.arrowGlyphs.length && row.errors.length === 0 &&
+    !row.contrast.length && !row.controlEdges.length && !row.smallTargets.length));
+  console.log('CLI detected isolated overflow, arrow glyphs, low contrast, faint control edges and small targets, and passed all 22 reference widths');
 } finally {
   rmSync(directory, {recursive:true, force:true});
 }

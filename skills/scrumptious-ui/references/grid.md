@@ -26,10 +26,10 @@ Update the existing source for each decision. If none exists, use `docs/design-s
 | --- | --- |
 | Layout | Shell, tracks, margins, gaps, container limits, region spans and content-driven transitions |
 | Spacing and density | Named spacing scale, grouping, row and control minimums, allowed growth, compact and touch contexts |
-| Type | Named roles, family, size, line height, weight, numeric alignment, fallbacks and text enlargement |
-| Color | Semantic roles, foreground and background pairs, contrast checks and noncolor cues |
+| Type | Named roles, family, size, line height, weight, numeric alignment, fallbacks and text enlargement. See the [visual design guide](visual.md#step-3-set-the-type-system). |
+| Color | Semantic roles, foreground and background pairs, contrast checks and noncolor cues. See the [visual design guide](visual.md#step-4-use-color-by-role). |
 | Components | Dimensions and behavior for default, focus, pressed, selected, disabled, loading, empty, error and success where applicable |
-| Access | Logical order, names, keyboard operation, visible focus, target size, zoom, motion and local scroll behavior |
+| Access | Logical order, names, keyboard operation, visible focus, target size, zoom, motion and local scroll behavior. See the [accessibility guide](accessibility.md). |
 | Exceptions | Scope, reason, evidence, superseded rule and verification |
 
 Render representative components, difficult records and relevant states in the web reference. Import live styles. Link authoritative decisions instead of maintaining multiple tables of token values. A screenshot documents an outcome. It cannot replace the working reference.
@@ -42,6 +42,6 @@ From a project with Playwright and Chromium available, run the installed skill's
 node skills/scrumptious-ui/scripts/check-layout.cjs http://localhost:3000/standings --breaks=640,920 --out=/tmp/standings-review
 ```
 
-The defaults include the grid transitions, adjacent widths, intermediate samples, 320 and 390. Supply project breakpoints to add probes. Set CHROMIUM_PATH for a system browser. The script prints JSON and exits 1 for document overflow, page exceptions or arrow glyphs, and 2 for a setup failure. Each result lists `arrowGlyphs` by frame, element and source. Check SVGs, decorative borders, images, icon fonts and states that require interaction by eye. The optional output directory receives viewport screenshots. Use disposable data and keep private screenshots out of source control. The tool opens a fresh browser context and reloads the URL for each sample. Confirm the intended view loaded. Test authenticated states and continuous resizing separately.
+The defaults include the grid transitions, adjacent widths, intermediate samples, 320 and 390. Supply project breakpoints to add probes. Set CHROMIUM_PATH for a system browser. Add `--scheme=dark` to check a dark theme. The script prints JSON and exits 1 for document overflow, page exceptions, arrow glyphs or text below its WCAG contrast ratio, and 2 for a setup failure. Each result lists `arrowGlyphs` by frame, element and source, `contrast` with the measured ratio and colors, `controlEdges` under 3:1, `smallTargets` under 24px and a count of `unknownBackgrounds` where an image or gradient sits behind text. Check SVGs, decorative borders, images, icon fonts and states that require interaction by eye. The optional output directory receives viewport screenshots. Use disposable data and keep private screenshots out of source control. The tool opens a fresh browser context and reloads the URL for each sample. Confirm the intended view loaded. Test authenticated states and continuous resizing separately.
 
 Inspect narrow controls, sticky elements, long translations, negative numbers, unusually large values and missing data. Check 200% text manually. Verify keyboard reach and local scrolling. A page can hide clipped content and still report zero overflow. Record any untested conditions.

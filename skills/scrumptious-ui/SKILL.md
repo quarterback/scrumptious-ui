@@ -1,12 +1,21 @@
 ---
 name: scrumptious-ui
-description: "Design, review or fix a web page or app screen with Scrumptious UI. Use for UI and UX design, responsive layout, wasted space, clutter, generic AI design, navigation, menus, user flows, forms, checkout, dashboards, tables, button labels, error messages and other interface text. Checks the finished screen in a browser."
+description: "Design, review or fix a web page or app screen with Scrumptious UI. Use for UI and UX design, responsive grids, typography, color palettes, accessibility and WCAG contrast, wasted space, clutter, generic AI design, navigation, menus, user flows, forms, checkout, dashboards, tables, button labels, error messages and other interface text. Works with React, shadcn/ui, Tailwind, Vue, Svelte or plain HTML. Checks the finished screen in a browser."
 license: CC0-1.0
 ---
 
 # Scrumptious UI
 
-Fix three things on a screen: how people move through it, how it uses space and what it says. Keep every fact and feature unless the owner agrees to cut it.
+Fix five things on a screen: how people move through it, how it uses space, how it looks, what it says and whether everyone can use it. Keep every fact and feature unless the owner agrees to cut it.
+
+Work in the project's own stack. React, shadcn/ui, Tailwind, Vue, Svelte and plain HTML all get the same rules. Change the project's components, theme and tokens instead of adding a parallel stylesheet.
+
+## Start every build with a grid and a type system
+
+Before any screen gets styled, the project needs a shared responsive grid and a type system, stored as tokens in the form the project already uses. Reuse them when they work. Set them up when they don't exist.
+
+- **Grid:** one shell from 320px to wide desktop, with spans, gaps, margins and what happens at each width. Follow the [grid guide](references/grid.md).
+- **Type:** named roles from display to small, seven sizes or fewer, line heights and line length. Follow step 3 of the [visual design guide](references/visual.md#step-3-set-the-type-system).
 
 ## Decide what the work needs
 
@@ -15,11 +24,13 @@ Look at the running page first. Read the latest request, project instructions, d
 | Guide | Open it when |
 | --- | --- |
 | [Navigation and flow](references/navigation.md) | People can't find something, go back, recover from a mistake or finish a task. A project has several screens or steps. |
-| [Layout](references/layout.md) | A page wastes space, looks cluttered or generic, hides what matters or breaks at some screen sizes. |
+| [Layout](references/layout.md) | A page wastes space, looks cluttered, hides what matters or breaks at some screen sizes. |
+| [Visual design](references/visual.md) | A page looks generic or unfinished, or needs fonts, colors, a type scale, states or a dark theme. |
 | [Writing](references/writing.md) | A label, price, form, error, confirmation or empty state leaves someone guessing. |
+| [Accessibility](references/accessibility.md) | Always, as the last check. It overrules the other guides when they conflict. |
 
-- For “improve this page”, “fix this design” or a new screen, use all three in that order. Navigation decides what belongs on the screen, layout arranges it and writing makes it clear. Check the layout again after the words change.
-- For a narrow request, use the guide that fits. Mention serious problems outside it without fixing them.
+- For “improve this page”, “fix this design” or a new screen, use all five in that order. Navigation decides what belongs on the screen, layout arranges it, visual design gives it type and color, writing makes it clear and accessibility checks that everyone can use it. Check the layout again after the words change.
+- For a narrow request, use the guide that fits, then the accessibility checks for whatever you changed. Mention serious problems outside it without fixing them.
 - A single page still has a flow. Check what each control does, what happens after the main action and what survives a mistake.
 
 ## Match the request
@@ -28,7 +39,7 @@ Look at the running page first. Read the latest request, project instructions, d
 - **Audit.** Report the problem, the evidence and the proposed fix. Leave the files alone. If you only have a description, call the audit provisional.
 - **Revise.** Change the files. Fix a repeated problem at its source and check the other screens that share it.
 
-The owner's latest instruction comes first, then current project decisions, then these guides. If two rules conflict and the project can't settle it, say so and continue with the rest. Ask a question only when the answer would change the structure.
+The owner's latest instruction comes first, then current project decisions, then these guides. Accessibility is the exception: no instruction makes a page fail WCAG 2.2 AA without the owner hearing about it. If two rules conflict and the project can't settle it, say so and continue with the rest. Ask a question only when the answer would change the structure.
 
 ## Never use arrow glyphs
 
@@ -41,6 +52,7 @@ Never add an arrow to a link, button, heading, breadcrumb, menu, table header, p
 ## Check the result
 
 1. Open the finished page on a phone and a desktop. Use the widths and checks in the [layout guide](references/layout.md#step-7-test-the-result).
-2. Finish the main task as a real person would. Leave a required field empty, enter something wrong, go back and complete it.
-3. Compare the page with the original. List any fact, link or feature that disappeared, and put it back unless the owner approved the cut.
-4. Report what changed, what you measured, what you couldn't check and what the owner needs to decide.
+2. Run the [layout checker](scripts/check-layout.cjs). It reports overflow, arrows, low contrast, faint control edges and small targets. Run it with `--scheme=dark` too when there is a dark theme.
+3. Finish the main task as a real person would, with a mouse and then with the keyboard alone. Leave a required field empty, enter something wrong, go back and complete it.
+4. Compare the page with the original. List any fact, link or feature that disappeared, and put it back unless the owner approved the cut.
+5. Report what changed, which style option you chose and why, what you measured, what you couldn't check and what the owner needs to decide.

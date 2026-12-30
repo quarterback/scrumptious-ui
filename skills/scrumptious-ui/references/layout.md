@@ -87,7 +87,7 @@ Update the existing design system or use `docs/design-system.md`. For web work, 
 8. Keep positions still while someone enters data.
 9. Open an edit in place or over the page, and return to the same spot.
 10. For long operational tables, keep headers in view. Confine necessary horizontal scrolling to a labeled, keyboard-accessible table region. Avoid nested vertical scroll traps.
-11. Give each text style a job. Start with seven sizes or fewer and reuse them.
+11. Give each text style a job. Use the seven sizes or fewer from the [type system](visual.md#step-3-set-the-type-system) and reuse them.
 12. Status always has a word. Color alone isn't enough.
 
 Publications and exhibitions follow composition instead of rules 1 to 3. Generous space there can be deliberate. Judge whether it directs attention.
@@ -127,4 +127,4 @@ When the owner rejects a screen, save the picture and the reason in `docs/ui-dec
 
 ## Limits
 
-Use one other visual design skill at most, because several give conflicting instructions. Use the [writing guide](writing.md) after the layout settles, and look at the layout again if the words change length.
+Don't combine this with other visual design skills, because they give conflicting instructions. Use the [visual design guide](visual.md) for type and color, then the [writing guide](writing.md) after the layout settles, and look at the layout again if the words change length. Finish with the [accessibility checks](accessibility.md).

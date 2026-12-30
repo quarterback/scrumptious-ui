@@ -12,6 +12,18 @@ Check the rendered label as well as the source string, since a component or styl
 2. Identify what the user is trying to do at that point and what might stop them: cost, commitment, ambiguity, fear of losing work.
 3. Read the neighboring strings. Copy that looks fine in isolation often duplicates or contradicts its neighbors.
 
+## Follow the public standards
+
+These rules come from the 18F Content Guide, the federal plain language guidelines, Nielsen Norman Group and the Microsoft Writing Style Guide. Apply them unless the project's house style says otherwise.
+
+- Use sentence case for headings, buttons, labels and menus.
+- Name buttons for what happens: “Pay $24”, “Save changes”, “Send invite”. A button label should finish the sentence “I want to…”. Avoid “Submit”, “OK” and “Click here”.
+- Give each line one job. A label names the field, a hint explains the format, an error explains the problem.
+- Keep labels visible. Placeholder text disappears when someone types, so it can't be the label.
+- Use familiar words, active voice, present tense and the second person. Put the most important information first.
+- Know what each piece of microcopy is for. Nielsen Norman Group describes three purposes: it informs, it influences a decision or it supports an interaction. Write it to be clear first, concise second, with character where it fits.
+- Write numbers as numerals and spell out what abbreviations mean the first time.
+
 ## Writing new copy
 
 1. Draft the smallest string that resolves the user's question. Fewer than three sentences for any single element; one line for buttons and labels.
@@ -38,5 +50,9 @@ The reference modules are independent, condensed interpretations with links to t
 - [Material Design 3 content design](https://m3.material.io/foundations/content-design)
 - [Microsoft Style Guide: describing interactions with the UI](https://learn.microsoft.com/en-us/style-guide/procedures-instructions/describing-interactions-with-ui)
 - [Shopify: writing microcopy for ecommerce UX](https://www.shopify.com/enterprise/blog/how-to-write-microcopy-that-influences-customers-even-if-they-don-t-read-it)
+- [18F Content Guide](https://guides.18f.org/content-guide/)
+- [Federal plain language guidelines](https://www.plainlanguage.gov/guidelines/)
+- [Nielsen Norman Group: the 3 I's of microcopy](https://www.nngroup.com/articles/3-is-of-microcopy/) and [the 3 C's of informational microcopy](https://www.nngroup.com/articles/3-cs-microcopy/)
+- [Microsoft Writing Style Guide](https://learn.microsoft.com/en-us/style-guide/welcome/)
 
 Apply the project's own conventions where these sources differ. This guide does not certify accessibility or legal compliance.

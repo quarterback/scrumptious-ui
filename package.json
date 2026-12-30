@@ -1,7 +1,7 @@
 {
   "name": "scrumptious-ui",
-  "version": "0.2.0",
-  "description": "An open-source UI design skill for AI coding agents that improves layouts, navigation and interface writing.",
+  "version": "0.3.0",
+  "description": "An open-source UI design skill for AI coding agents that improves layouts, navigation, typography, color, accessibility and interface writing.",
   "license": "CC0-1.0",
   "bin": {
     "scrumptious-ui": "bin/scrumptious-ui.mjs"
@@ -29,7 +29,13 @@
     "microcopy",
     "content-design",
     "design-skill",
-    "ai-design"
+    "ai-design",
+    "typography",
+    "color-palette",
+    "accessibility",
+    "wcag",
+    "shadcn",
+    "tailwindcss"
   ],
   "files": [
     "bin",
