@@ -1,103 +1,64 @@
 ---
-name: "information-architecture"
-description: "Use before designing or restructuring an app, tool or site: decide what screens exist, what each one owns, how people move between them and what state survives. Not for visual styling."
+name: information-architecture
+description: "Design or audit how people find, compare and return to information. Use for routes, navigation, content inventories, taxonomy, search, sprawling dashboards, duplicate reports and lost state in apps or sites."
 license: CC0-1.0
 ---
 
 # Information architecture
 
-Decide where information belongs before anyone draws a screen. A page that is 13,000 pixels tall can't be fixed with tighter rows. It holds the content of several pages, and the fix is to give each one a home.
+Start with a task a person can finish. Decide which things they need together, where each belongs and how they get back. Preserve the terms people already know.
 
-This skill produces one file, `docs/information-architecture.md`. Screen design starts from that file. Leave fonts, colors, spacing and components out of it.
+## Set scope
 
-## Step 1: Learn the use
+Read the latest request, project instructions, existing information architecture, navigation decisions, routes and data definitions. Trace an actual path before proposing a change. Use the owner's latest decision first, then current project rules, then these defaults. Flag unresolved conflicts with the affected task and evidence.
 
-Read the product, its routes, its data and any existing design documents. Answer these from what you find. Ask the owner only when the answer would change the structure and the material doesn't settle it.
+- **Create** a map from real tasks and records. Identify assumptions that need testing.
+- **Audit** the requested area. Report the current path, failure, proposed path and evidence. Leave files alone for a review-only request. If you only have a description, give a provisional audit. Separate reported problems from observations and name the evidence needed to verify each fix.
+- **Revise** the map and authorized implementation together. Check inbound links, exports, permissions and saved views before moving anything.
+- **Verify** the implemented paths against the map. Distinguish observed results from predictions and unanswered questions.
 
-- Who uses this, and how often?
-- What do they need to see first?
-- What do they compare side by side?
-- What do they act on?
-- What can wait behind a deliberate click?
-- Where should they be after they finish?
+For a local fix, trace affected destinations and neighbors. For a redesign, cover the full inventory. Ask only when missing information would change the structure and the project cannot answer it.
 
-## Step 2: Inventory what exists
+## 1. Inventory the work
 
-List every current screen, route, report, form and export. Record its height at 1440 by 900 and the number of separate questions it answers. Mark the screens that answer more than one, and the information that appears in more than one place.
+1. Identify who does what, how often, where they start, what they compare, what they can change and what counts as done.
+2. List routes, alternate entry points, reports, forms, searches, downloads and exports. Include direct links and role-specific access. Record each item's question, source, owner, incoming links and proposed home. Give every current item a destination or an approved reason to retire it.
+3. On long pages, record distinct tasks and observe how people move among them. A long record book may support one comparison. Split unrelated reports when doing so improves a named task. Page height alone cannot establish this.
 
-Nothing gets dropped silently. Every item on the list needs a place in the new structure or a stated reason for removal that the owner approves.
+## 2. Model the subject
 
-## Step 3: Give each screen one owner question
+Use [the inventory and classification guide](references/organization.md) to model entities, relationships, vocabulary, search and lifecycle. For each relevant object, identify its stable ID, distinguishing attributes, relationships, allowed actions, source and lifecycle. Separate a recurring program from each scheduled session and from a person's registration. Mark which ID belongs in a link and which details are private.
 
-Write each destination as the question a person brings to it.
+Choose the primary way to browse from the task. Preserve alternate routes through links, search or filters. Record the preferred term, real synonyms, misleading near matches and differences across audiences. Test ambiguous labels outside the menu.
 
-| Destination | The person comes here to | Shows first | Further detail |
+## 3. Give destinations a purpose
+
+Write the question someone brings to each destination. Name it for what people expect to find. Identify the first useful information, what must stay together and what can wait. Use a table like this.
+
+| Destination | Task and type | Keep together | Further detail |
 | --- | --- | --- | --- |
-| Standings | Understand a race | Current records | Form, qualification |
-| Results | Find a game by date | One day of games | Each game's report |
+| Standings | Compare teams · explorer | Every team in scope, wins, losses, games back | Form and qualification |
+| Results | Find a game · explorer | Date, opponents, score and status | Game report |
+| Score entry | Record a match · instrument | Players, sets, total and save state | Player history |
 
-Rules:
+- Give each record a primary home. Reuse its source when showing a fact elsewhere. Preserve alternative routes to it.
+- Keep evidence beside the decision it supports. A home screen can combine standings and leaders when people scan them together. Avoid previews of every destination.
+- Put unrelated reports behind stable, named destinations. Keep related report switches in one predictable place. Keep setup and diagnostics out of routine work.
+- Use the task to assign each region a type. Instruments support repeated actions. Explorers support browsing and comparison. Dashboards surface change. Transactions lead to completion. Publications support sustained reading. Exhibitions invite discovery. A record may contain several of these.
+- Mark what must stay visible, what may move and what may be disclosed on demand in a narrow view. Preserve a way to reach every record and action.
 
-1. Each screen holds only the information for its own question.
-2. Each record has one primary home. Other screens link to it.
-3. Show one report at a time within a section. Related reports share a switch that stays in the same position.
-4. The first screen answers the most common question. It is not a sample of every other screen.
-5. Keep frequently compared information on the same screen, even when that makes the screen denser.
-6. Separate reading from editing. Forms stay closed on pages people mainly read.
-7. Settings, setup and diagnostics stay out of the reading path.
-8. Use names people already use for these things. Name a section for its contents.
+## 4. Specify movement and recovery
 
-## Step 4: Type each screen
+1. Keep frequent destinations predictable and directly reachable. Use the shortest clear path that preserves useful groups. Test depth against the task.
+2. Define orientation at each entry point, including deep links. Show the current scope, location and route to a parent or related item. Use meaningful addresses for shareable views. Keep private data out of URLs.
+3. Specify which state belongs to the URL, history entry, local draft or saved record. Preserve filters, sort, date, selected ID, scroll anchor and focus on Back. Forward restores the view just left. Resize must preserve the work.
+4. Keep browsing separate from mutation. Looking up April 1 cannot advance a season. Opening a side task preserves its source. Define cancel, success and interrupted return.
+5. Cover relevant empty, partial, loading, failed, complete, stale, archived and unavailable states. Say who can act, what survives and where the person goes next. If the original item disappears, restore the closest permitted context and explain the change without disclosing restricted information.
 
-The type tells the designer how to lay it out. A product usually contains several.
+## 5. Deliver and test
 
-| Type | People come to | Examples |
-| --- | --- | --- |
-| Instrument | Repeat a precise action | Score entry, a console |
-| Explorer | Browse, filter, compare, look back | Directory, stats table, history |
-| Dashboard | Notice changes and exceptions | Work queue, monitoring |
-| Transaction | Finish one task | Sign up, claim, checkout |
-| Publication | Read | Article, guide, report |
-| Exhibition | Explore at their own pace | Portfolio, visual essay |
+For design or implementation work, update the project's existing map or use `docs/information-architecture.md`. Include tasks, inventory with old and new routes, object and vocabulary decisions, destination table, retrieval paths, lifecycle, states, evidence and unresolved decisions. Keep detailed movement rules in the existing navigation spec or `docs/navigation-behavior.md` when several views share them. Link to one current rule instead of duplicating it. Include one worked path through related views and back.
 
-A single record page, such as a player or a case, is an explorer.
-
-## Step 5: Define movement
-
-1. Frequent destinations have permanent positions. Nobody passes through a dashboard to reach them.
-2. Any screen is reachable in two choices from the menu, apart from single records.
-3. Back returns to the actual previous screen with its filters, sort, selection, date and scroll position.
-4. Opening a record never changes the data or the state of the thing being studied. Looking at a past date does not move the current date.
-5. Views worth returning to have their own address.
-6. A side task, such as placing an order while reading a report, opens over the current page and closes back to it.
-7. People never have to remember something from a previous screen that the product could keep.
-8. When a saved place no longer exists, go to the nearest valid one and say what changed.
-
-## Step 6: Cover every state
-
-For each destination, say what appears when it is new and empty, partly complete, loading, failed, finished and out of season or out of date. State how someone enters, gets interrupted, recovers and leaves.
-
-## Step 7: Write the file
-
-`docs/information-architecture.md` contains:
-
-1. The people and their main tasks, in a few sentences.
-2. The destination table with each screen's question, type, first view and further detail.
-3. The map from every existing route to its owner.
-4. The movement rules, including what each screen remembers.
-5. The states for each destination.
-6. One worked example that follows a person through three or more screens and back.
-7. Open questions for the owner.
-
-## Check it
-
-- Pick five real tasks. Count the steps for each in the old structure and in the new one.
-- Confirm that every route in the inventory has an owner.
-- Read the destination names alone. A stranger should be able to guess what each contains.
-- Look for two screens that answer the same question. Merge them or separate their questions.
-
-## Handoff
-
-Screen layout, density and visual hierarchy belong to the interface skill. Labels, help text and errors belong to the editorial skills. If a screen can't be made to work during design, return here and change the structure.
-
-The owner's latest instruction overrides this file. The project's own documents come next, and these defaults come last.
+- Test representative tasks, including a direct link, comparison, interruption, failed lookup and return where applicable. Compare the same starting point, steps, wrong turns and outcome before and after. Verify old links, role access and record counts.
+- Use the guide's sorting and tree tests for uncertain groupings. Report untested hypotheses honestly. An agent walkthrough cannot stand in for participants.
+- Hand off content priority, required comparisons, state and vocabulary. Interface editing owns grid and density. UX writing owns labels, help and error copy. Reopen the map if a layout hides a required relationship.

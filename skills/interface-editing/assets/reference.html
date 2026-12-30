@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Layout reference · Season records</title>
+<link rel="stylesheet" href="grid.css">
+<style>
+  /* Replace specimen styles with project imports. Keep the shared grid. */
+  :root { --ink: #182333; --muted: #435464; --accent: #005c52; --tint: #e7f4ee; --gap: .5rem; }
+  body { margin: 0; color: var(--ink); font: 1rem/1.5 system-ui, sans-serif; }
+  main { padding-block: 2rem; }
+  h1, h2, p { margin: 0; }
+  h1 { font-size: 2rem; line-height: 1.15; }
+  h2 { font-size: 1.25rem; }
+  p, th { color: var(--muted); }
+  .records { --span-medium: 5; --span-large: 7; }
+  .controls { --span-medium: 3; --span-large: 5; }
+  table { border-collapse: collapse; font-size: .9375rem; font-variant-numeric: tabular-nums; }
+  td, th { text-align: right; padding: .35rem var(--gap); white-space: nowrap; }
+  th:first-child { text-align: left; white-space: normal; padding-left: 0; color: var(--ink); }
+  thead th { font-size: .875rem; }
+  tbody tr:hover { background: var(--tint); }
+  .scroll { overflow-x: auto; margin-block: var(--gap); }
+  summary, button { cursor: pointer; color: var(--accent); }
+  summary { padding-block: .625rem; font-weight: bold; }
+  button { border: 0; font: inherit; padding: var(--gap) 1rem; min-height: 44px; background: var(--accent); color: white; }
+  button:disabled { cursor: default; color: var(--muted); background: var(--tint); }
+  :focus-visible { outline: 3px solid #9c3900; outline-offset: 2px; }
+  label { display: block; padding-block: .625rem; }
+  .sample { display: flex; gap: var(--gap); flex-wrap: wrap; }
+  @media (pointer: coarse) { td, th { padding-block: .75rem; } }
+</style>
+<main class="layout-shell">
+  <div class="layout-grid">
+    <header>
+      <h1>Season records</h1>
+      <p>Component reference with fictional data</p>
+    </header>
+    <section class="records">
+      <h2 id="standings">Standings</h2>
+      <div class="scroll" tabindex="0" role="region" aria-labelledby="standings">
+        <table>
+          <thead><tr><th scope="col">Club</th><th scope="col">Wins</th><th scope="col">Losses</th><th scope="col">Pct.</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">North Shore</th><td>106</td><td>56</td><td>.654</td></tr>
+            <tr><th scope="row">San José de la Montaña</th><td>93</td><td>69</td><td>.574</td></tr>
+            <tr><th scope="row">Westport</th><td>74</td><td>88</td><td>.457</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <details><summary>Scoring notes</summary><p>Winning percentage uses games played. An em dash means the club has yet to play.</p></details>
+    </section>
+    <section class="controls">
+      <h2>Selection and action states</h2>
+      <label><input type="checkbox" checked> Include postseason</label>
+      <div class="sample">
+        <button type="button" onclick="window.print()">Print</button>
+        <button disabled>Compare</button>
+      </div>
+      <p>Select two seasons to compare.</p>
+    </section>
+    <section>
+      <h2>Report messages</h2>
+      <p>No games were played on this date.</p>
+      <p>We couldn’t load these standings. Check your connection and try again.</p>
+    </section>
+  </div>
+</main>
+</html>
