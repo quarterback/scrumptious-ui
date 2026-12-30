@@ -1,0 +1,17 @@
+# Publishes the version in package.json to npm. Run it from the Actions tab.
+# npm must list this repository and publish.yml as a trusted publisher.
+name: Publish to npm
+on: workflow_dispatch
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - run: npm publish
