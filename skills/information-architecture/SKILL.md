@@ -1,6 +1,6 @@
 ---
 name: information-architecture
-description: "Design or audit how people find, compare and return to information. Use for routes, navigation, content inventories, taxonomy, search, sprawling dashboards, duplicate reports and lost state in apps or sites."
+description: "Plan or review navigation and information architecture with Scrumptious. Use when people struggle to find a page, compare records or return to a filtered list. Map routes, labels and search results, then check what happens when users go back."
 license: CC0-1.0
 ---
 

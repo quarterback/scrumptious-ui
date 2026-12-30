@@ -1,6 +1,6 @@
 ---
 name: ux-writing
-description: UX writing and content design for product interfaces. Use when writing, editing, or auditing interface text such as buttons, labels, error messages, empty states, onboarding, forms, calls to action, tooltips and other microcopy, or when writing procedural and help content that describes interactions with a UI. Applies Material Design content principles, the Microsoft Style Guide verb taxonomy for UI interactions, and source-linked microcopy patterns.
+description: "Write or audit UI copy with Scrumptious. Use for UX writing, button labels, forms, pricing, confirmations, errors, empty states, onboarding, tooltips and help text. Explain what an action does, what it costs and how to recover if it fails."
 license: CC0-1.0
 metadata:
   author: Vloora

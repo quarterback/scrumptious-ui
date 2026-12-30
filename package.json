@@ -1,25 +1,28 @@
 {
   "name": "ux-writing",
   "version": "0.1.0",
-  "description": "Agent skills for information architecture, responsive interface editing and UX writing.",
+  "description": "Scrumptious UI design skills for Claude Code, Codex and Cursor. Fix wasted space, simplify navigation and write clearer interface copy.",
   "license": "CC0-1.0",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/quarterback/ux-writing.git"
+    "url": "git+https://github.com/quarterback/scrumptious.git"
   },
-  "homepage": "https://github.com/quarterback/ux-writing#readme",
+  "homepage": "https://ronbronson.design/scrumptious/",
   "keywords": [
-    "ux-writing",
-    "content-design",
-    "microcopy",
-    "interface-copy",
-    "error-messages",
-    "style-guide",
-    "agent-skill",
-    "writing",
-    "information-architecture",
+    "scrumptious",
+    "ui-design",
+    "ux-design",
+    "frontend-design",
+    "agent-skills",
+    "claude-code",
+    "codex",
+    "cursor",
+    "responsive-design",
     "interface-editing",
-    "responsive-design"
+    "information-architecture",
+    "ux-writing",
+    "microcopy",
+    "content-design"
   ],
   "files": [
     "skills",
@@ -30,6 +33,6 @@
     "access": "public"
   },
   "bugs": {
-    "url": "https://github.com/quarterback/ux-writing/issues"
+    "url": "https://github.com/quarterback/scrumptious/issues"
   }
 }

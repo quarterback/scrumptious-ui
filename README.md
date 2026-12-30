@@ -1,39 +1,55 @@
-# ux-writing
+# Scrumptious
 
-Three independent agent skills for organizing screens, editing layouts and writing interface text. Install the ones you need.
+UI design skills for Claude Code, Codex and Cursor.
 
-| Skill | Use it when | What to expect |
+Use Scrumptious to fix layouts that waste space, simplify navigation and write clearer interface copy. Install one skill for a specific problem or combine all three to review a website or app.
+
+| Skill | When to use it | What to check |
 | --- | --- | --- |
-| [Information architecture](skills/information-architecture/SKILL.md) | People struggle to find a record or lose their place | A map of records, destinations, retrieval paths and return behavior |
-| [Interface editing](skills/interface-editing/SKILL.md) | A layout wastes space, crowds controls or breaks when resized | Shared layout rules, a working web reference and checks of the rendered result |
-| [UX writing](skills/ux-writing/SKILL.md) | Someone needs to understand an action, error or next step | Specific interface copy or original text, issue and proposed replacement |
+| [Interface editing](skills/interface-editing/SKILL.md) | A photo pushes the room rate and booking button off the screen. | Can guests see the rate and check dates on a phone and a laptop? |
+| [Information architecture](skills/information-architecture/SKILL.md) | A restaurant hides its dinner menu under “Explore” and “Food & drink.” | Can diners open the menu in one click and see when the restaurant serves dinner? |
+| [UX writing](skills/ux-writing/SKILL.md) | A plan advertises $12 a month but charges for a year at checkout. | Does the button say “Pay $144 today” when that’s what the customer will pay? |
+
+[Try the three website examples](https://ronbronson.design/scrumptious/) and switch between the original and revised designs. The examples use fictional businesses.
 
 ## Install
 
+Run this command in your project directory. Choose the skills and agents you want when prompted.
+
 ```sh
-npx skills add quarterback/ux-writing --skill information-architecture
-npx skills add quarterback/ux-writing --skill interface-editing
-npx skills add quarterback/ux-writing --skill ux-writing
+npx skills add quarterback/scrumptious
 ```
 
-Append `-g` for a global installation. Each skill includes its own resources. No browser dependency is required to read the instructions.
+To install one skill, run the line for that skill.
 
-## Use the skills together
+```sh
+npx skills add quarterback/scrumptious --skill interface-editing
+npx skills add quarterback/scrumptious --skill information-architecture
+npx skills add quarterback/scrumptious --skill ux-writing
+```
 
-Suppose a statistics page stacks 21 tables. Ask for the reports people compare and how they get back from a player record. Use that map to lay out the reports, then check the wording in place. If a label wraps or important evidence disappears, revisit the layout or the map.
+Add `-g` to install a skill across projects. If you already use these skills, their individual names haven’t changed.
 
-- **Audit** — “Trace the path from standings to a game and back. Identify lost filters, unnecessary steps and destinations that answer the same question. Report findings only.”
-- **Revise** — “Fix these two reports with the existing grid. Keep the statistics together, test intermediate widths and show what changed.”
-- **Verify** — “Check the results at 320px and 1440px, around each breakpoint and with enlarged text. Show what you could verify and what still needs inspection.”
+## Try it on your site
+
+For a layout review, ask your agent to measure the problem before changing the page.
+
+> Review the homepage at 390, 768 and 1440 pixels wide. Tell me how far someone has to scroll to see the room rate and check dates. Show where the layout breaks between those widths. Leave the code alone for now.
+
+For a redesign, give the agent a task that involves all three skills.
+
+> Make it easier to book a room. Put the starting price and the date picker together. Keep room details one click away and preserve the dates when someone returns. Check the button labels against what actually happens. Test the revised page on a phone and desktop and tell me what you could verify.
+
+Use the [information architecture guide](skills/information-architecture/references/organization.md) to review paths, labels, filters and return behavior. The agent should follow your existing design system, navigation rules and editorial standards.
 
 For a new project, the architecture skill uses `docs/information-architecture.md` and, when needed, `docs/navigation-behavior.md`. Interface editing uses `docs/design-system.md` and a rendered reference. Keep existing project sources authoritative. Audit-only requests do not require new files.
 
 ## Check a layout
 
-The [layout guide](skills/interface-editing/references/layout.md) covers shared grid primitives, content widths, conflict resolution and manual checks. Open [the component reference](skills/interface-editing/assets/reference.html) with its adjacent stylesheet to inspect the defaults. The optional checker uses Playwright from the current project and a Chromium browser.
+The [layout guide](skills/interface-editing/references/layout.md) covers shared grid primitives, content widths, conflict resolution and manual checks. Open [the component reference](skills/interface-editing/assets/reference.html) with its adjacent stylesheet to inspect the defaults. To run the optional checker from a clone of this repository, install Playwright and Chromium. Substitute your page URL and breakpoints below.
 
 ```sh
-node skills/interface-editing/scripts/check-layout.cjs http://localhost:3000/results --breaks=680 --out=/tmp/results-review
+node skills/interface-editing/scripts/check-layout.cjs http://localhost:3000/rooms --breaks=680 --out=/tmp/rooms-review
 ```
 
 The checker reports page overflow and browser exceptions. A clipped name, a missing action or a broken return path still requires inspection. For repository checks with Playwright installed, run `node tests/layout.cjs` and `node tests/checker.cjs`. Set `CHROMIUM_PATH` to use an existing Chromium executable.
@@ -62,12 +78,12 @@ For longer documents, use [Prosekeep](https://github.com/quarterback/prosekeep) 
 
 ### Scope
 
-Once installed, the skill triggers when an agent is asked to write or review interface text. Audit findings come back as string, problem, proposed replacement. Project conventions take precedence where sources differ. A copy review cannot certify accessibility or legal compliance.
+Once installed, the skill triggers when an agent is asked to write or review interface text. Each finding gives the current wording, the problem and a suggested replacement. Project conventions take precedence where sources differ. A copy review cannot certify accessibility or legal compliance.
 
-## Separate practice material
+## Practice without an agent
 
-[Practice editing a screen](https://github.com/quarterback/ux-writing/tree/main/starter) is a standalone browser exercise for people. It lives outside the installed skills and the npm package. Its independent check is `node tests/starter.cjs`.
+[Try seven design exercises](https://ronbronson.design/scrumptious/practice/) or open the [offline starter](starter/) in a browser. The exercises live outside the installed skills and npm package. Run `node tests/starter.cjs` to check them separately.
 
 ## License
 
-CC0-1.0. The referenced guides belong to their authors. These modules are independent, condensed interpretations with links to the originals.
+[CC0-1.0](LICENSE). The referenced guides belong to their authors.

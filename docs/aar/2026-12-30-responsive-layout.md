@@ -18,7 +18,7 @@ The [Super Innings design direction](https://github.com/quarterback/hybrid-baseb
 - Keep one current source for each design decision. Reconcile conflicting rules in active documents and preserve historical records. Use the existing component gallery where available.
 - Map records, names, alternate routes, filters and lifecycle before moving a screen. Replace the two-choice limit with task comparisons. Carry selection, focus and draft state through resizing and return.
 - Keep the command-line check optional. It measures document overflow and captures browser exceptions. It cannot decide whether a screen is usable.
-- Keep the seven exercises in a standalone HTML file under `starter/`. The skills make no calls to it. Its test runs independently. The existing UX writing instructions and package version remain unchanged. No release was published.
+- Keep the seven exercises in a standalone HTML file under `starter/`. The skills make no calls to it. Its test runs independently. The suite is now called Scrumptious. We updated the three skill descriptions and kept their installation names. The npm package remains `ux-writing` at version 0.1.0. No release was published.
 
 ## What happened during testing
 
