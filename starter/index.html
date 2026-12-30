@@ -16,7 +16,10 @@
   select { font-weight:600 }
   .question { display:grid; grid-template-columns:2fr 1fr; gap:1rem; margin:1.25rem 0 }
   .question p { margin-top:.4rem; max-width:66ch }
-  summary { cursor:pointer; color:#005f55; font-weight:650; min-height:40px }
+  summary::-webkit-details-marker { display:none }
+  details:not([open]) summary span:last-child,
+  details[open] summary span:first-child { display:none }
+  summary { list-style:none; text-decoration:underline; text-underline-offset:.2em; cursor:pointer; color:#005f55; font-weight:650; min-height:40px }
   details { align-self:start; border-left:3px solid #178378; padding-left:1rem }
   .tools { background:#172c32; color:white; padding:.6rem .85rem; justify-content:space-between }
   .tools button { background:transparent; border:1px solid #a3b8bc }
@@ -53,7 +56,7 @@
   </div>
   <div class="question">
     <div><h2 id="title"></h2><p id="task"></p></div>
-    <details id="notes"><summary>Compare your reasoning</summary><p id="answer"></p></details>
+    <details id="notes"><summary><span>Compare your reasoning</span><span>Hide comparison</span></summary><p id="answer"></p></details>
   </div>
   <div class="tools row">
     <div class="row">

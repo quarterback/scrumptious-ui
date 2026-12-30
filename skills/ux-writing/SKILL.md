@@ -13,6 +13,8 @@ Write the smallest copy that resolves what the user is wondering at that exact p
 
 For prose-level style (voice, plain language, house mechanics, evidence), defer to the project's own editorial system. This skill governs functional interface strings only.
 
+Never use arrow glyphs, chevrons or typed arrow substitutes in UI copy, including links, buttons, paths and examples. Name the action or destination in words. Flag existing arrows in audits. Check the rendered label as well as the source string, since a component or stylesheet can append a symbol.
+
 ## Load the context before writing
 
 1. Identify the element type (button, label, error, empty state, form hint, CTA, tooltip, confirmation) and where it sits in the flow.
@@ -23,7 +25,7 @@ For prose-level style (voice, plain language, house mechanics, evidence), defer 
 
 1. Draft the smallest string that resolves the user's question. Fewer than three sentences for any single element; one line for buttons and labels.
 2. Apply the element-specific patterns in [references/microcopy.md](references/microcopy.md): hesitation points, field clarification, error structure, commitment transparency, compliance placement, accessibility.
-3. If the copy describes an interaction with the UI (procedures, help text, onboarding), apply the verb taxonomy in [references/ui-verbs.md](references/ui-verbs.md): select vs. choose vs. enter vs. turn on/off, and the `>` path convention.
+3. If the copy describes an interaction with the UI (procedures, help text, onboarding), apply the verb taxonomy in [references/ui-verbs.md](references/ui-verbs.md): use a precise verb for each action and write sequential steps in words.
 4. Read the finished strings in place, in the order the user encounters them.
 
 ## Auditing existing copy

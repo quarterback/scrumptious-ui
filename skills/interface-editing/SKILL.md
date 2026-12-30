@@ -8,6 +8,14 @@ license: CC0-1.0
 
 Edit a screen the way a substantive editor edits a draft. Put more useful information on it and make fewer things compete for attention. Work from the rendered screen, because the code doesn't show empty space.
 
+## Never use arrow glyphs
+
+This applies to every screen, component, state, breakpoint and example. Never add an arrow to a link, button, heading, breadcrumb, menu, table header, pagination control or call to action. Do not substitute chevrons, ASCII arrows, HTML entities, emoji, icon fonts, SVG arrows or CSS decorations. This rule also applies when adapting an existing component.
+
+- Name the action or destination. Use “Check dates”, “Back to results”, “Next page” or “Download PDF”.
+- Show state in words. Use “Show details” and “Hide details” with `aria-expanded`. Show the sort direction with text and set `aria-sort` on the sorted header.
+- In an audit, flag the arrow and propose a label. In a revision, remove it at the source. Preserve the action, focus, keyboard behavior and accessible name. Leave native keyboard controls and user data intact.
+
 ## Before you start
 
 Read the latest request, project instructions, design system, existing decisions and current implementation. Read `docs/information-architecture.md` and navigation rules when present. Identify the main task, evidence people compare, primary action if any, and state that must survive resizing. Address unrelated tasks through the screen map before squeezing them together.
@@ -102,6 +110,8 @@ Publications and exhibitions follow composition instead of rules 1 to 3. Generou
 ## Step 7: Test the result
 
 Render at 1440, 1280, 1024, 768, 390 and 320 CSS pixels where supported. Inspect intermediate widths, each transition on both sides, resized panels and 200% text. Use the [optional browser check](scripts/check-layout.cjs) as described in the [grid guide](references/layout.md). Inspect screenshots and interact with the result even if the script passes.
+
+Check visible text, accessible labels, icon components and generated content for arrows. Inspect hover, focus, open, active and sorted states. Replace any arrows in the UI before delivery.
 
 Verify no unintended page overflow, clipping or overlap. Confirm labels still identify values, controls remain reachable, reading and focus order make sense and information survives. Open a record, resize with a filter and draft active, return and check selection, focus, draft and scroll anchor. Test loading, empty, long, error and completed states as applicable.
 

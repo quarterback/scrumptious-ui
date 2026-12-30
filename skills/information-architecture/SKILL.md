@@ -8,6 +8,8 @@ license: CC0-1.0
 
 Start with a task a person can finish. Decide which things they need together, where each belongs and how they get back. Preserve the terms people already know.
 
+Never use arrow glyphs, chevrons or arrow icons in navigation, breadcrumbs, examples or path descriptions. Name the destination, such as “Back to search results”. Use an ordered list for a route, and identify the current page with `aria-current="page"`. Flag arrows in an audit and remove them in a revision.
+
 ## Set scope
 
 Read the latest request, project instructions, existing information architecture, navigation decisions, routes and data definitions. Trace an actual path before proposing a change. Use the owner's latest decision first, then current project rules, then these defaults. Flag unresolved conflicts with the affected task and evidence.
