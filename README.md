@@ -34,6 +34,26 @@ npx skills add quarterback/ux-writing --skill ux-writing -g
 
 Once installed, the skill triggers when an agent is asked to write or review interface text. Audit findings come back as string, problem, proposed replacement. The skill governs functional copy; it does not certify accessibility or legal compliance, and a project's own conventions take precedence where the sources differ.
 
+## Two skills for the screens themselves
+
+This repository also holds two skills that decide what is on a screen before anyone writes its text.
+
+Suppose a statistics page stacks 21 tables. The information architecture skill splits it into separate reports and says how people move between them. The interface editing skill then tightens each report so more rows fit on the screen. ux-writing handles the labels and messages.
+
+| Skill | What it decides |
+| --- | --- |
+| [information-architecture](skills/information-architecture/SKILL.md) | Which screens exist, what each one holds, how people move between them and what the product remembers. |
+| [interface-editing](skills/interface-editing/SKILL.md) | How dense each type of screen should be, what to cut and how to check the rendered result. |
+
+Use them in that order, with ux-writing last. Each one works alone.
+
+```sh
+npx skills add quarterback/ux-writing --skill information-architecture
+npx skills add quarterback/ux-writing --skill interface-editing
+```
+
+Both are first drafts and have not been tested on a project yet.
+
 ## License
 
 CC0-1.0. The referenced guides belong to their authors; these modules are independent, condensed interpretations with links to the originals.
