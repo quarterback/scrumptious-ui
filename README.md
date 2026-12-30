@@ -1,26 +1,29 @@
 # <img src="assets/scrumptious-ui.png" alt="Scrumptious UI" width="420">
 
-Scrumptious UI gives your coding agent three free design skills to fix layouts that waste space, simplify navigation and write clearer interface copy.
+Scrumptious UI is an open-source UI design skill for AI coding agents. It helps your agent fix layouts that waste space, simplify navigation and write clearer interface copy.
 
-Use one skill or all three. They work with any agent that supports the [Agent Skills format](https://agentskills.io/specification). Claude Code, Codex and Cursor are examples. You can also [share the instructions](#use-the-skills-with-other-agents) with an agent that reads project files.
-
-| Skill | When to use it | What to check |
+| What it improves | Example | What to check |
 | --- | --- | --- |
-| [Interface editing](skills/interface-editing/SKILL.md) | A photo pushes the room rate and booking button off the screen. | Can guests see the rate and check dates on a phone and a laptop? |
-| [Information architecture](skills/information-architecture/SKILL.md) | A restaurant hides its dinner menu under “Explore” and “Food & drink.” | Can diners open the menu in one click and see when the restaurant serves dinner? |
+| [Layout](skills/interface-editing/SKILL.md) | A photo pushes the room rate and booking button off the screen. | Can guests see the rate and check dates on a phone and a laptop? |
+| [Navigation](skills/information-architecture/SKILL.md) | A restaurant hides its dinner menu under “Explore” and “Food & drink.” | Can diners open the menu in one click and see when the restaurant serves dinner? |
 | [UX writing](skills/ux-writing/SKILL.md) | A plan advertises $12 a month but charges for a year at checkout. | Does the button say “Pay $144 today” when that’s what the customer will pay? |
 
-[Compare the original and revised coffee shop checkout](https://ronbronson.design/scrumptious/). Switch between the three skills to see how the order summary fits on a phone, when the billing fields appear and how the form explains missing information.
+[Compare the original and revised coffee shop checkout](https://ronbronson.design/scrumptious/). See how the order summary fits on a phone, when the billing fields appear and how the form explains missing information.
 
 ## Install
 
-Run this command in your project directory to install all three skills. Choose your agents when prompted.
+Run this command in your project directory. Choose your agents when prompted.
 
 ```sh
 npx scrumptious-ui
 ```
 
-To install one skill, run the line for that skill.
+Add `-g` to use Scrumptious UI across projects.
+
+<details>
+<summary>Install only part of Scrumptious UI</summary>
+
+The installer uses the [skills CLI](https://skills.sh/docs/cli). If you only need one part, use its folder name with `--skill`.
 
 ```sh
 npx scrumptious-ui --skill interface-editing
@@ -28,16 +31,15 @@ npx scrumptious-ui --skill information-architecture
 npx scrumptious-ui --skill ux-writing
 ```
 
-Add `-g` to install a skill across projects. The installer uses the [skills CLI](https://skills.sh/docs/cli) to put the files where each supported agent looks for them.
+</details>
 
-### Use the skills with other agents
+## Compatibility
 
-If the installer doesn’t list your agent, choose a folder from [skills/](skills/). Copy the whole folder so the guides and tools stay with `SKILL.md`.
+Scrumptious UI works with any coding agent that supports the [Agent Skills format](https://agentskills.io/specification). Examples include Claude Code, Codex and Cursor.
 
-- If your agent has a skills directory, copy the folder there.
-- If your agent can read project files, copy the folder into your project and tell the agent which file to read.
+If the installer doesn’t list your agent, copy the folders inside [skills/](skills/) into your agent’s skills directory. Keep each folder intact so its guides and tools stay with its `SKILL.md` file.
 
-For example, if you copied `skills/ux-writing/` into your project, try this prompt.
+If your agent can read project files, you can also copy the `skills/` directory into your project and point the agent to the relevant instructions.
 
 > Read `skills/ux-writing/SKILL.md` and use it to review the checkout form. For each error message, show the current wording, explain what the customer needs to know and suggest a replacement.
 
@@ -47,13 +49,13 @@ For a layout review, ask your agent to measure the problem before changing the p
 
 > Review the homepage at 390, 768 and 1440 pixels wide. Tell me how far someone has to scroll to see the room rate and check dates. Show where the layout breaks between those widths. Leave the code alone for now.
 
-For a redesign, give the agent a task that involves all three skills.
+For a redesign, describe the task someone needs to complete.
 
-> Make it easier to book a room. Put the starting price and the date picker together. Keep room details one click away and preserve the dates when someone returns. Check the button labels against what actually happens. Test the revised page on a phone and desktop and tell me what you could verify.
+> Use Scrumptious UI to make it easier to book a room. Put the starting price and the date picker together. Keep room details one click away and preserve the dates when someone returns. Check the button labels against what actually happens. Test the revised page on a phone and desktop and tell me what you could verify.
 
 Use the [information architecture guide](skills/information-architecture/references/organization.md) to review paths, labels, filters and return behavior. The agent should follow your existing design system, navigation rules and editorial standards.
 
-For a new project, the architecture skill uses `docs/information-architecture.md` and, when needed, `docs/navigation-behavior.md`. Interface editing uses `docs/design-system.md` and a rendered reference. Keep existing project sources authoritative. Audit-only requests do not require new files.
+For a new project, Scrumptious UI uses `docs/information-architecture.md` and, when needed, `docs/navigation-behavior.md`. Interface editing uses `docs/design-system.md` and a rendered reference. Keep existing project sources authoritative. Audit-only requests do not require new files.
 
 ## Check a layout
 
@@ -69,7 +71,7 @@ The checker reports page overflow, browser exceptions and arrow glyphs in render
 
 Suppose a form accepts only PDF files. Someone tries to upload a photo and sees “Invalid file.” The skill can suggest a message that explains how to fix the problem, such as “Save your photo as a PDF and upload it again.”
 
-The skill reviews button labels, form instructions, error messages and other text on the screen. For each problem, it shows the original wording, explains what could confuse someone and suggests a replacement.
+Scrumptious UI reviews button labels, form instructions, error messages and other text on the screen. For each problem, it shows the original wording, explains what could confuse someone and suggests a replacement.
 
 Three guides inform the writing rules.
 
@@ -89,11 +91,11 @@ For longer documents, use [Prosekeep](https://github.com/quarterback/prosekeep) 
 
 ### Scope
 
-Ask your agent to use the UX writing skill when you write or review interface text. Each finding gives the current wording, the problem and a suggested replacement. Project conventions take precedence where sources differ. A copy review cannot certify accessibility or legal compliance.
+Each finding gives the current wording, the problem and a suggested replacement. Project conventions take precedence where sources differ. A copy review cannot certify accessibility or legal compliance.
 
 ## Practice without an agent
 
-[Try seven design exercises](https://ronbronson.design/scrumptious/practice/) or open the [offline starter](starter/) in a browser. The exercises live outside the installed skills and npm package. Run `node tests/starter.cjs` to check them separately.
+[Try seven design exercises](https://ronbronson.design/scrumptious/practice/) or open the [offline starter](starter/) in a browser. The exercises live outside the npm package. Run `node tests/starter.cjs` to check them separately.
 
 ## Profile starter
 

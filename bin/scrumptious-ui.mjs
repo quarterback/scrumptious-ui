@@ -15,17 +15,17 @@ if (has('--version', '-v')) {
   process.exit(0);
 }
 if (has('--help', '-h')) {
-  console.log(`Install the Scrumptious UI design skills for your AI coding agent.
+  console.log(`Install Scrumptious UI, a UI design skill for AI coding agents.
 
-  npx scrumptious-ui                     Install all three skills in this project
-  npx scrumptious-ui -g                  Install them for every project
-  npx scrumptious-ui --skill ux-writing  Install one skill
+  npx scrumptious-ui                     Install Scrumptious UI in this project
+  npx scrumptious-ui -g                  Install Scrumptious UI for every project
+  npx scrumptious-ui --skill ux-writing  Install only the UX writing guidance
   npx scrumptious-ui -y                  Skip the questions
 
-Skills: interface-editing, information-architecture, ux-writing
+Options for --skill: interface-editing, information-architecture, ux-writing
 The installer passes options such as --agent <name> to the skills CLI.
 If your agent isn’t listed, see the manual setup instructions at
-https://github.com/quarterback/scrumptious-ui#use-the-skills-with-other-agents`);
+https://github.com/quarterback/scrumptious-ui#compatibility`);
   process.exit(0);
 }
 

@@ -1,7 +1,7 @@
 {
   "name": "scrumptious-ui",
   "version": "0.2.0",
-  "description": "Three UI design skills for coding agents. Fix wasted space, simplify navigation and write clearer interface copy.",
+  "description": "An open-source UI design skill for AI coding agents that improves layouts, navigation and interface writing.",
   "license": "CC0-1.0",
   "bin": {
     "scrumptious-ui": "bin/scrumptious-ui.mjs"
