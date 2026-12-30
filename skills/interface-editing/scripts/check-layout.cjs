@@ -28,13 +28,13 @@ async function run([target, ...options]) {
   try {
     for (const width of [...widths].sort((a, b) => a - b)) {
       const page = await browser.newPage({ viewport: { width, height: 900 } });
+      page.setDefaultTimeout(15000);
       const errors = [];
       page.on('pageerror', error => errors.push(error.message));
       const response = await page.goto(url.href);
       if (response && !response.ok()) throw Error('Page returned HTTP ' + response.status());
-      const metrics = await page.evaluate(async () => {
-        await document.fonts.ready;
-        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      await page.waitForFunction(() => document.fonts.status === 'loaded', null, { timeout: 10000, polling: 50 });
+      const metrics = await page.evaluate(() => {
         const root = document.documentElement;
         return { title: document.title, overflow: root.scrollWidth - root.clientWidth, height: root.scrollHeight };
       });

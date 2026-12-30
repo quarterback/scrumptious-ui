@@ -1,7 +1,7 @@
 {
   "name": "ux-writing",
   "version": "0.1.0",
-  "description": "Interface copy rules for AI agents: an Agent Skill for writing and auditing UX writing, microcopy, error messages and UI interaction language.",
+  "description": "Agent skills for information architecture, responsive interface editing and UX writing.",
   "license": "CC0-1.0",
   "repository": {
     "type": "git",
@@ -16,7 +16,10 @@
     "error-messages",
     "style-guide",
     "agent-skill",
-    "writing"
+    "writing",
+    "information-architecture",
+    "interface-editing",
+    "responsive-design"
   ],
   "files": [
     "skills",
