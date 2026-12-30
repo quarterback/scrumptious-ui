@@ -1,4 +1,4 @@
-# Scrumptious UI
+# <img src="assets/scrumptious-ui.png" alt="Scrumptious UI" width="420">
 
 Three free UI design skills for Claude Code, Codex and Cursor.
 
