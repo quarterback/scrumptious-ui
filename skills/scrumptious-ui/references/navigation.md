@@ -1,18 +1,12 @@
----
-name: information-architecture
-description: "Plan or review navigation and information architecture with Scrumptious UI. Use when people struggle to find a page, compare records or return to a filtered list. Map routes, labels and search results, then check what happens when users go back."
-license: CC0-1.0
----
-
-# Information architecture
+# Navigation and flow
 
 Start with a task a person can finish. Decide which things they need together, where each belongs and how they get back. Preserve the terms people already know.
 
-Never use arrow glyphs, chevrons or arrow icons in navigation, breadcrumbs, examples or path descriptions. Name the destination, such as “Back to search results”. Use an ordered list for a route, and identify the current page with `aria-current="page"`. Flag arrows in an audit and remove them in a revision.
+Use an ordered list for a route, and mark the current page with `aria-current="page"`.
 
 ## Set scope
 
-Read the latest request, project instructions, existing information architecture, navigation decisions, routes and data definitions. Trace an actual path before proposing a change. Use the owner's latest decision first, then current project rules, then these defaults. Flag unresolved conflicts with the affected task and evidence.
+Read the latest request, project instructions, existing information architecture, navigation decisions, routes and data definitions. Trace an actual path before proposing a change.
 
 - **Create** a map from real tasks and records. Identify assumptions that need testing.
 - **Audit** the requested area. Report the current path, failure, proposed path and evidence. Leave files alone for a review-only request. If you only have a description, give a provisional audit. Separate reported problems from observations and name the evidence needed to verify each fix.
@@ -29,7 +23,7 @@ For a local fix, trace affected destinations and neighbors. For a redesign, cove
 
 ## 2. Model the subject
 
-Use [the inventory and classification guide](references/organization.md) to model entities, relationships, vocabulary, search and lifecycle. For each relevant object, identify its stable ID, distinguishing attributes, relationships, allowed actions, source and lifecycle. Separate a recurring program from each scheduled session and from a person's registration. Mark which ID belongs in a link and which details are private.
+Use [the inventory and classification guide](organization.md) to model entities, relationships, vocabulary, search and lifecycle. For each relevant object, identify its stable ID, distinguishing attributes, relationships, allowed actions, source and lifecycle. Separate a recurring program from each scheduled session and from a person's registration. Mark which ID belongs in a link and which details are private.
 
 Choose the primary way to browse from the task. Preserve alternate routes through links, search or filters. Record the preferred term, real synonyms, misleading near matches and differences across audiences. Test ambiguous labels outside the menu.
 
@@ -63,4 +57,4 @@ For design or implementation work, update the project's existing map or use `doc
 
 - Test representative tasks, including a direct link, comparison, interruption, failed lookup and return where applicable. Compare the same starting point, steps, wrong turns and outcome before and after. Verify old links, role access and record counts.
 - Use the guide's sorting and tree tests for uncertain groupings. Report untested hypotheses honestly. An agent walkthrough cannot stand in for participants.
-- Hand off content priority, required comparisons, state and vocabulary. Interface editing owns grid and density. UX writing owns labels, help and error copy. Reopen the map if a layout hides a required relationship.
+- Hand off content priority, required comparisons, state and vocabulary. The [layout guide](layout.md) covers grid and density. The [writing guide](writing.md) covers labels, help and errors. Reopen the map if a layout hides a required relationship.

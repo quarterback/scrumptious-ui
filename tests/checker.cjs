@@ -6,7 +6,7 @@ const { tmpdir } = require('node:os');
 const { pathToFileURL } = require('node:url');
 const { spawnSync } = require('node:child_process');
 const directory = mkdtempSync(join(tmpdir(), 'grid-test-'));
-const cli = join(__dirname, '../skills/interface-editing/scripts/check-layout.cjs');
+const cli = join(__dirname, '../skills/scrumptious-ui/scripts/check-layout.cjs');
 function check(file, status) {
   const result = spawnSync(process.execPath, [cli, pathToFileURL(file).href, '--breaks=680'], { encoding:'utf8', timeout:90000 });
   assert.equal(result.status, status, result.stderr || String(result.error));
@@ -41,7 +41,7 @@ try {
   assert.deepEqual(controls.filter(row => row.arrowGlyphs.length).map(row => row.width), [680]);
   assert.deepEqual(controls.find(row => row.width === 680).arrowGlyphs.map(hit => hit.source),
     ['text', 'aria-label', '::after', 'text', 'value', 'text']);
-  const passed = check(join(__dirname, '../skills/interface-editing/assets/reference.html'), 0);
+  const passed = check(join(__dirname, '../skills/scrumptious-ui/assets/reference.html'), 0);
   assert.equal(passed.length, 22);
   assert.ok(passed.every(row => row.overflow === 0 && !row.arrowGlyphs.length && row.errors.length === 0));
   console.log('CLI detected isolated overflow and arrow glyphs and passed all 22 reference widths');

@@ -24,11 +24,12 @@
     "codex",
     "cursor",
     "responsive-design",
-    "interface-editing",
     "information-architecture",
     "ux-writing",
     "microcopy",
-    "content-design"
+    "content-design",
+    "design-skill",
+    "ai-design"
   ],
   "files": [
     "bin",

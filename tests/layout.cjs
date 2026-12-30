@@ -13,7 +13,7 @@ async function run() {
     page.on('pageerror', error => errors.push(error.message));
     const setWidth = width => page.setViewportSize({ width, height: 900 });
     const overflow = () => document.documentElement.scrollWidth - document.documentElement.clientWidth;
-    await page.goto(local('skills/interface-editing/assets/reference.html'));
+    await page.goto(local('skills/scrumptious-ui/assets/reference.html'));
     await page.locator('input').uncheck();
     const summary = page.locator('summary');
     assert.equal(await summary.innerText(), 'Show scoring notes');

@@ -4,9 +4,9 @@ Scrumptious UI is an open-source UI design skill for AI coding agents. It helps 
 
 | What it improves | Example | What to check |
 | --- | --- | --- |
-| [Layout](skills/interface-editing/SKILL.md) | A photo pushes the room rate and booking button off the screen. | Can guests see the rate and check dates on a phone and a laptop? |
-| [Navigation](skills/information-architecture/SKILL.md) | A restaurant hides its dinner menu under “Explore” and “Food & drink.” | Can diners open the menu in one click and see when the restaurant serves dinner? |
-| [UX writing](skills/ux-writing/SKILL.md) | A plan advertises $12 a month but charges for a year at checkout. | Does the button say “Pay $144 today” when that’s what the customer will pay? |
+| [Layout](skills/scrumptious-ui/references/layout.md) | A photo pushes the room rate and booking button off the screen. | Can guests see the rate and check dates on a phone and a laptop? |
+| [Navigation](skills/scrumptious-ui/references/navigation.md) | A restaurant hides its dinner menu under “Explore” and “Food & drink.” | Can diners open the menu in one click and see when the restaurant serves dinner? |
+| [Writing](skills/scrumptious-ui/references/writing.md) | A plan advertises $12 a month but charges for a year at checkout. | Does the button say “Pay $144 today” when that’s what the customer will pay? |
 
 [Compare the original and revised coffee shop checkout](https://ronbronson.design/scrumptious/). See how the order summary fits on a phone, when the billing fields appear and how the form explains missing information.
 
@@ -20,28 +20,19 @@ npx scrumptious-ui
 
 Add `-g` to use Scrumptious UI across projects.
 
-<details>
-<summary>Install only part of Scrumptious UI</summary>
+Then ask for it by name.
 
-The installer uses the [skills CLI](https://skills.sh/docs/cli). If you only need one part, use its folder name with `--skill`.
-
-```sh
-npx scrumptious-ui --skill interface-editing
-npx scrumptious-ui --skill information-architecture
-npx scrumptious-ui --skill ux-writing
-```
-
-</details>
+> Use Scrumptious UI to improve this page. Keep all the facts and features.
 
 ## Compatibility
 
 Scrumptious UI works with any coding agent that supports the [Agent Skills format](https://agentskills.io/specification). Examples include Claude Code, Codex and Cursor.
 
-If the installer doesn’t list your agent, copy the folders inside [skills/](skills/) into your agent’s skills directory. Keep each folder intact so its guides and tools stay with its `SKILL.md` file.
+If the installer doesn’t list your agent, copy the [skills/scrumptious-ui/](skills/scrumptious-ui/) folder into your agent’s skills directory. Keep the folder intact so the guides and tools stay with the `SKILL.md` file.
 
-If your agent can read project files, you can also copy the `skills/` directory into your project and point the agent to the relevant instructions.
+If your agent can read project files, you can also copy that folder into your project and point the agent to it.
 
-> Read `skills/ux-writing/SKILL.md` and use it to review the checkout form. For each error message, show the current wording, explain what the customer needs to know and suggest a replacement.
+> Read `skills/scrumptious-ui/SKILL.md` and use it to review the checkout form. For each error message, show the current wording, explain what the customer needs to know and suggest a replacement.
 
 ## Try it on your site
 
@@ -53,16 +44,16 @@ For a redesign, describe the task someone needs to complete.
 
 > Use Scrumptious UI to make it easier to book a room. Put the starting price and the date picker together. Keep room details one click away and preserve the dates when someone returns. Check the button labels against what actually happens. Test the revised page on a phone and desktop and tell me what you could verify.
 
-Use the [information architecture guide](skills/information-architecture/references/organization.md) to review paths, labels, filters and return behavior. The agent should follow your existing design system, navigation rules and editorial standards.
+Use the [navigation guide](skills/scrumptious-ui/references/navigation.md) to review paths, labels, filters and return behavior. The agent should follow your existing design system, navigation rules and editorial standards.
 
-For a new project, Scrumptious UI uses `docs/information-architecture.md` and, when needed, `docs/navigation-behavior.md`. Interface editing uses `docs/design-system.md` and a rendered reference. Keep existing project sources authoritative. Audit-only requests do not require new files.
+For a new project, Scrumptious UI uses `docs/information-architecture.md` and, when needed, `docs/navigation-behavior.md`. Layout work uses `docs/design-system.md` and a rendered reference. Keep existing project sources authoritative. Audit-only requests do not require new files.
 
 ## Check a layout
 
-The [layout guide](skills/interface-editing/references/layout.md) covers shared grid primitives, content widths, conflict resolution and manual checks. Open [the component reference](skills/interface-editing/assets/reference.html) with its adjacent stylesheet to inspect the defaults. To run the optional checker from a clone of this repository, install Playwright and Chromium. Substitute your page URL and breakpoints below.
+The [grid guide](skills/scrumptious-ui/references/grid.md) covers shared grid primitives, content widths, conflict resolution and manual checks. Open [the component reference](skills/scrumptious-ui/assets/reference.html) with its adjacent stylesheet to inspect the defaults. To run the optional checker from a clone of this repository, install Playwright and Chromium. Substitute your page URL and breakpoints below.
 
 ```sh
-node skills/interface-editing/scripts/check-layout.cjs http://localhost:3000/rooms --breaks=680 --out=/tmp/rooms-review
+node skills/scrumptious-ui/scripts/check-layout.cjs http://localhost:3000/rooms --breaks=680 --out=/tmp/rooms-review
 ```
 
 The checker reports page overflow, browser exceptions and arrow glyphs in rendered UI. Scrumptious UI uses labels such as “Back to results” and “Next page” instead of arrows. A clipped name, a missing action or a broken return path still requires inspection. For repository checks with Playwright installed, run `node tests/layout.cjs` and `node tests/checker.cjs`. Set `CHROMIUM_PATH` to use an existing Chromium executable.
@@ -85,9 +76,9 @@ For longer documents, use [Prosekeep](https://github.com/quarterback/prosekeep) 
 
 | Component | Job |
 | --- | --- |
-| [SKILL.md](skills/ux-writing/SKILL.md) | Write new copy or audit existing text in a fixed order. |
-| [Microcopy](skills/ux-writing/references/microcopy.md) | Patterns for hesitation points, field clarification, error messages, empty states, commitment transparency, compliance copy and accessibility. |
-| [UI verbs](skills/ux-writing/references/ui-verbs.md) | Verbs and instructions for describing one action at a time. |
+| [Writing](skills/scrumptious-ui/references/writing.md) | Write new copy or audit existing text in a fixed order. |
+| [Microcopy](skills/scrumptious-ui/references/microcopy.md) | Patterns for hesitation points, field clarification, error messages, empty states, commitment transparency, compliance copy and accessibility. |
+| [UI verbs](skills/scrumptious-ui/references/ui-verbs.md) | Verbs and instructions for describing one action at a time. |
 
 ### Scope
 

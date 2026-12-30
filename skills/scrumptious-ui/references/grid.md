@@ -39,7 +39,7 @@ Render representative components, difficult records and relevant states in the w
 From a project with Playwright and Chromium available, run the installed skill's script with a trusted local page. Replace the script path as needed.
 
 ```sh
-node skills/interface-editing/scripts/check-layout.cjs http://localhost:3000/standings --breaks=640,920 --out=/tmp/standings-review
+node skills/scrumptious-ui/scripts/check-layout.cjs http://localhost:3000/standings --breaks=640,920 --out=/tmp/standings-review
 ```
 
 The defaults include the grid transitions, adjacent widths, intermediate samples, 320 and 390. Supply project breakpoints to add probes. Set CHROMIUM_PATH for a system browser. The script prints JSON and exits 1 for document overflow, page exceptions or arrow glyphs, and 2 for a setup failure. Each result lists `arrowGlyphs` by frame, element and source. Check SVGs, decorative borders, images, icon fonts and states that require interaction by eye. The optional output directory receives viewport screenshots. Use disposable data and keep private screenshots out of source control. The tool opens a fresh browser context and reloads the URL for each sample. Confirm the intended view loaded. Test authenticated states and continuous resizing separately.

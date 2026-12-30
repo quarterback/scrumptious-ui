@@ -1,31 +1,16 @@
----
-name: "interface-editing"
-description: "Build, audit or fix responsive UI layouts with Scrumptious UI. Use when a page wastes space, tables are hard to compare, controls get cut off or a design breaks between screen sizes. Apply a shared grid and check the rendered result."
-license: CC0-1.0
----
-
-# Interface editing
+# Layout
 
 Edit a screen the way a substantive editor edits a draft. Put more useful information on it and make fewer things compete for attention. Work from the rendered screen, because the code doesn't show empty space.
-
-## Never use arrow glyphs
-
-This applies to every screen, component, state, breakpoint and example. Never add an arrow to a link, button, heading, breadcrumb, menu, table header, pagination control or call to action. Do not substitute chevrons, ASCII arrows, HTML entities, emoji, icon fonts, SVG arrows or CSS decorations. This rule also applies when adapting an existing component.
-
-- Name the action or destination. Use “Check dates”, “Back to results”, “Next page” or “Download PDF”.
-- Show state in words. Use “Show details” and “Hide details” with `aria-expanded`. Show the sort direction with text and set `aria-sort` on the sorted header.
-- In an audit, flag the arrow and propose a label. In a revision, remove it at the source. Preserve the action, focus, keyboard behavior and accessible name. Leave native keyboard controls and user data intact.
 
 ## Before you start
 
 Read the latest request, project instructions, design system, existing decisions and current implementation. Read `docs/information-architecture.md` and navigation rules when present. Identify the main task, evidence people compare, primary action if any, and state that must survive resizing. Address unrelated tasks through the screen map before squeezing them together.
 
-- **Create** the shared grid and reference before individual screens. Use representative data, including difficult values. Mark synthetic records.
-- **Audit** existing screens against the rules below. Report evidence and fixes without editing files for review-only requests. If you only have a description, give a provisional audit. Separate reported problems from observations and name the evidence needed to verify each fix.
-- **Revise** the shared source of a repeated problem and check other screens that inherit it. Keep local changes local.
-- **Verify** actual rendered output and behavior. Name any states or environments you could not check.
+- Build the shared grid and reference before individual screens. Use representative data, including difficult values.
+- Separate reported problems from observations, and name the evidence needed to verify each fix.
+- Fix the shared source of a repeated problem. Keep local changes local.
 
-Use the owner's current instruction first, then active project decisions, then these defaults. Reconcile conflicts before implementing. For example, 30px rows and a 32–38px range cannot both govern the same table. Check scope, approved decisions and the current component. Record one rule and retire the conflicting statement in active docs. Keep historical records intact. If evidence cannot settle a consequential conflict, flag the choice and proceed with independent work. Preserve the project's visual language.
+Reconcile conflicting rules before implementing. For example, 30px rows and a 32–38px range cannot both govern the same table. Check scope, approved decisions and the current component. Record one rule and retire the conflicting statement in active docs. Keep historical records intact. If evidence cannot settle a consequential conflict, flag the choice and proceed with independent work. Preserve the project's visual language.
 
 ## Step 1: Classify the screen
 
@@ -86,9 +71,9 @@ Use 12px as a floor for secondary labels and aim for 44px touch targets as a pro
 
 ## Step 5: Establish the responsive grid
 
-Read [the grid and design system requirements](references/layout.md). For every build or revision, reuse or establish a shared responsive grid before styling the screen. Map all regions to spans, alignment lines, reading order and behavior as space changes. Define what grows, wraps, stacks, moves or scrolls. Apply the same primitives to neighboring screens. A set of desktop and phone screenshots alone does not establish a grid.
+Read [the grid and design system requirements](grid.md). For every build or revision, reuse or establish a shared responsive grid before styling the screen. Map all regions to spans, alignment lines, reading order and behavior as space changes. Define what grows, wraps, stacks, moves or scrolls. Apply the same primitives to neighboring screens. A set of desktop and phone screenshots alone does not establish a grid.
 
-Update the existing design system or use `docs/design-system.md`. For web work, maintain a rendered HTML reference using the same components and styles as production. Reuse the project's component gallery if available. If starting from scratch, adapt [grid.css](assets/grid.css) and [reference.html](assets/reference.html). Keep one implementation. Do not add a parallel stylesheet to a working system.
+Update the existing design system or use `docs/design-system.md`. For web work, maintain a rendered HTML reference using the same components and styles as production. Reuse the project's component gallery if available. If starting from scratch, adapt [grid.css](../assets/grid.css) and [reference.html](../assets/reference.html). Keep one implementation. Do not add a parallel stylesheet to a working system.
 
 ## Step 6: Compose the screen
 
@@ -109,7 +94,7 @@ Publications and exhibitions follow composition instead of rules 1 to 3. Generou
 
 ## Step 7: Test the result
 
-Render at 1440, 1280, 1024, 768, 390 and 320 CSS pixels where supported. Inspect intermediate widths, each transition on both sides, resized panels and 200% text. Use the [optional browser check](scripts/check-layout.cjs) as described in the [grid guide](references/layout.md). Inspect screenshots and interact with the result even if the script passes.
+Render at 1440, 1280, 1024, 768, 390 and 320 CSS pixels where supported. Inspect intermediate widths, each transition on both sides, resized panels and 200% text. Use the [optional browser check](../scripts/check-layout.cjs) as described in the [grid guide](grid.md). Inspect screenshots and interact with the result even if the script passes.
 
 Check visible text, accessible labels, icon components and generated content for arrows. Inspect hover, focus, open, active and sorted states. Replace any arrows in the UI before delivery.
 
@@ -142,4 +127,4 @@ When the owner rejects a screen, save the picture and the reason in `docs/ui-dec
 
 ## Limits
 
-Use one visual design skill alongside this one at most, because several give conflicting instructions. Interface text goes through the project's UI copy checker or editorial skill after the layout settles, and the layout gets another look if the words change length.
+Use one other visual design skill at most, because several give conflicting instructions. Use the [writing guide](writing.md) after the layout settles, and look at the layout again if the words change length.
