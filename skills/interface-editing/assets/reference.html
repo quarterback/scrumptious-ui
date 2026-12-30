@@ -22,7 +22,10 @@
   tbody tr:hover { background: var(--tint); }
   .scroll { overflow-x: auto; margin-block: var(--gap); }
   summary, button { cursor: pointer; color: var(--accent); }
-  summary { padding-block: .625rem; font-weight: bold; }
+  summary::-webkit-details-marker { display:none }
+  details:not([open]) summary span:last-child,
+  details[open] summary span:first-child { display:none }
+  summary { list-style:none; text-decoration:underline; text-underline-offset:.2em; padding-block: .625rem; font-weight: bold; }
   button { border: 0; font: inherit; padding: var(--gap) 1rem; min-height: 44px; background: var(--accent); color: white; }
   button:disabled { cursor: default; color: var(--muted); background: var(--tint); }
   :focus-visible { outline: 3px solid #9c3900; outline-offset: 2px; }
@@ -48,7 +51,7 @@
           </tbody>
         </table>
       </div>
-      <details><summary>Scoring notes</summary><p>Winning percentage uses games played. An em dash means the club has yet to play.</p></details>
+      <details><summary><span>Show scoring notes</span><span>Hide scoring notes</span></summary><p>Winning percentage uses games played. An em dash means the club has yet to play.</p></details>
     </section>
     <section class="controls">
       <h2>Selection and action states</h2>

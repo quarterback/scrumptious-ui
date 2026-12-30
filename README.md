@@ -52,7 +52,7 @@ The [layout guide](skills/interface-editing/references/layout.md) covers shared 
 node skills/interface-editing/scripts/check-layout.cjs http://localhost:3000/rooms --breaks=680 --out=/tmp/rooms-review
 ```
 
-The checker reports page overflow and browser exceptions. A clipped name, a missing action or a broken return path still requires inspection. For repository checks with Playwright installed, run `node tests/layout.cjs` and `node tests/checker.cjs`. Set `CHROMIUM_PATH` to use an existing Chromium executable.
+The checker reports page overflow, browser exceptions and arrow glyphs in rendered UI. Scrumptious UI uses labels such as “Back to results” and “Next page” instead of arrows. A clipped name, a missing action or a broken return path still requires inspection. For repository checks with Playwright installed, run `node tests/layout.cjs` and `node tests/checker.cjs`. Set `CHROMIUM_PATH` to use an existing Chromium executable.
 
 ## UX writing
 
@@ -74,7 +74,7 @@ For longer documents, use [Prosekeep](https://github.com/quarterback/prosekeep) 
 | --- | --- |
 | [SKILL.md](skills/ux-writing/SKILL.md) | Write new copy or audit existing text in a fixed order. |
 | [Microcopy](skills/ux-writing/references/microcopy.md) | Patterns for hesitation points, field clarification, error messages, empty states, commitment transparency, compliance copy and accessibility. |
-| [UI verbs](skills/ux-writing/references/ui-verbs.md) | The verb taxonomy for describing UI interactions, with the sequential-step convention. |
+| [UI verbs](skills/ux-writing/references/ui-verbs.md) | Verbs and instructions for describing one action at a time. |
 
 ### Scope
 

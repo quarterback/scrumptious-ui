@@ -20,13 +20,13 @@ How to describe interactions with the UI in procedures, help text, onboarding an
 | **move, drag** | Moving anything: tiles, windows, files. Use "move through" for navigating pages or screens. | Drag the file to the folder. |
 | **zoom, zoom in, zoom out** | Changing magnification. | Zoom in to see more detail. |
 
-## Sequential steps: the > convention
+## Sequential steps
 
-- Use `>` to separate steps only when the path is obvious and the interaction is the same kind at each step.
-- Include a space before and after the symbol. Do not bold the symbol.
-- Do not mix interaction types in one path (opening, selecting, choosing). Break those into separate steps.
+Use a sentence for a short path or a numbered list for several actions. Never separate steps with arrow glyphs, chevrons or greater-than signs.
 
-Correct: Select **Accounts** > **Other accounts** > **Add an account**.
+1. Open **Accounts**.
+2. Select **Other accounts**.
+3. Select **Add an account**.
 
 ## General rules
 

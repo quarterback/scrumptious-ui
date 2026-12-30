@@ -15,7 +15,13 @@ async function run() {
     const overflow = () => document.documentElement.scrollWidth - document.documentElement.clientWidth;
     await page.goto(local('skills/interface-editing/assets/reference.html'));
     await page.locator('input').uncheck();
-    await page.locator('summary').click();
+    const summary = page.locator('summary');
+    assert.equal(await summary.innerText(), 'Show scoring notes');
+    await summary.press('Enter');
+    assert.equal(await summary.innerText(), 'Hide scoring notes');
+    await summary.press('Space');
+    assert.equal(await summary.innerText(), 'Show scoring notes');
+    await summary.click();
     for (const [width, columns, gap, edge] of [
       [1440,12,24,40], [1280,12,24,32], [1024,12,16,24], [768,8,16,20], [390,4,16,16], [320,4,16,16]
     ]) {
