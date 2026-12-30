@@ -290,8 +290,10 @@ function makeOption(rand, index, ctx) {
     const settle = h => { h = wrapHue(h); return allowed(h) ? h : h < 280 ? h - 40 : h < 299 ? h + 60 : wrapHue(h + 80); };
     const primaryHue = settle(ctx.baseHue + index * 120 + between(rand, -25, 25) + attempt * 23);
     const relation = pick(rand, [180, 150, -150, 120, -120, 45, -45]);
-    let secondaryHue = settle(primaryHue + relation + between(rand, -12, 12));
-    if (Math.abs(((secondaryHue - primaryHue + 540) % 360) - 180) > 140) secondaryHue = settle(primaryHue + 150);
+    // Keep the two accents at least 40 degrees apart, also after a banned hue moves.
+    const apart = h => Math.abs(((h - primaryHue + 540) % 360) - 180) >= 40;
+    const secondaryHue = [primaryHue + relation + between(rand, -12, 12), primaryHue + 150, primaryHue - 150]
+      .map(settle).find(apart) ?? wrapHue(primaryHue + 180);
     const mode = ctx.ground || ctx.modes[index];
     const groundHue = settle(pick(rand, [primaryHue, secondaryHue, between(rand, 0, 360)]));
     let groundLight;

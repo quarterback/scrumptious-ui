@@ -27,6 +27,8 @@ for (let i = 0; i < 40; i++) {
       const g = o.light.roles.ground;
       assert.ok(!(g.l > 0.86 && g.h >= 45 && g.h <= 115 && g.c > 0.005 && g.c < 0.06), `cream ground in project-${i}`);
     }
+    const gap = Math.abs(((o.light.roles.secondary.h - o.light.roles.primary.h + 540) % 360) - 180);
+    assert.ok(gap >= 39, `accents too close in project-${i}`);
     for (const f of Object.values(o.fonts)) assert.ok(!avoid.has(f.name));
     assert.ok(Object.keys(o.type.roles).length >= 7);
   }
