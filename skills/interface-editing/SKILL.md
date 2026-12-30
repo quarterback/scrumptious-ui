@@ -1,6 +1,6 @@
 ---
 name: "interface-editing"
-description: "Use when building, reviewing or tightening a screen: set density by screen type, cut elements that waste space and check the rendered result. Use for wasted space, clutter or generic UI."
+description: "Build, audit or fix responsive UI layouts with Scrumptious UI. Use when a page wastes space, tables are hard to compare, controls get cut off or a design breaks between screen sizes. Apply a shared grid and check the rendered result."
 license: CC0-1.0
 ---
 
@@ -10,10 +10,14 @@ Edit a screen the way a substantive editor edits a draft. Put more useful inform
 
 ## Before you start
 
-1. Read the owner's latest instruction, then the project's design documents and design system. Those override the defaults here.
-2. Read `docs/information-architecture.md` if it exists. If a screen answers several unrelated questions, stop and fix the structure first. Spacing can't repair it.
-3. Use real data. Sample text hides both crowding and emptiness.
-4. Do not add a palette, a font or a visual style the project didn't ask for.
+Read the latest request, project instructions, design system, existing decisions and current implementation. Read `docs/information-architecture.md` and navigation rules when present. Identify the main task, evidence people compare, primary action if any, and state that must survive resizing. Address unrelated tasks through the screen map before squeezing them together.
+
+- **Create** the shared grid and reference before individual screens. Use representative data, including difficult values. Mark synthetic records.
+- **Audit** existing screens against the rules below. Report evidence and fixes without editing files for review-only requests. If you only have a description, give a provisional audit. Separate reported problems from observations and name the evidence needed to verify each fix.
+- **Revise** the shared source of a repeated problem and check other screens that inherit it. Keep local changes local.
+- **Verify** actual rendered output and behavior. Name any states or environments you could not check.
+
+Use the owner's current instruction first, then active project decisions, then these defaults. Reconcile conflicts before implementing. For example, 30px rows and a 32–38px range cannot both govern the same table. Check scope, approved decisions and the current component. Record one rule and retire the conflicting statement in active docs. Keep historical records intact. If evidence cannot settle a consequential conflict, flag the choice and proceed with independent work. Preserve the project's visual language.
 
 ## Step 1: Classify the screen
 
@@ -30,13 +34,13 @@ One page can hold more than one type. Classify each region, and don't apply dash
 
 ## Step 2: Find the subject's own form
 
-People who know a subject already know how its information looks. Tennis has a box score. Money has a statement. Travel has a timetable. Find two or three real examples from the field and note what they have in common.
+People who know a subject already know how its information looks. Tennis has a box score. Money has a statement. Travel has a timetable. Inspect the existing product and approved examples first. For an unfamiliar form, compare two or three real examples from the field.
 
 Start from that form. A screen can be compact and still fail because it looks like a spreadsheet when readers expected a scoreboard. Leave out keys and markers that anyone who knows the subject doesn't need.
 
 ## Step 3: Mark what each element contributes
 
-Screenshot the screen at 1440 by 900. For every visible element, write what a person would no longer know or be able to do if it disappeared. Cut it if the answer is nothing.
+For existing screens, capture the baseline at 1440 by 900 and at the narrowest supported width. For a new screen, review the proposed elements. For every visible element, write what a person would no longer know or be able to do if it disappeared. Cut it if the answer is nothing.
 
 Cut these unless you can state a specific reason to keep them:
 
@@ -70,9 +74,15 @@ These are starting values.
 | Page heading | 20 to 28px | 24 to 32px | Set by composition |
 | Line length | Set by task | 45 to 65 characters | 55 to 75 characters |
 
-Never set text below 12px. Touch controls need targets of at least 44px, so rows grow on a phone. Respect text enlargement and longer languages.
+Use 12px as a floor for secondary labels and aim for 44px touch targets as a project default. Allow rows to grow for touch, longer translations and enlarged text. Avoid fixed heights that clip content.
 
-## Step 5: Lay it out
+## Step 5: Establish the responsive grid
+
+Read [the grid and design system requirements](references/layout.md). For every build or revision, reuse or establish a shared responsive grid before styling the screen. Map all regions to spans, alignment lines, reading order and behavior as space changes. Define what grows, wraps, stacks, moves or scrolls. Apply the same primitives to neighboring screens. A set of desktop and phone screenshots alone does not establish a grid.
+
+Update the existing design system or use `docs/design-system.md`. For web work, maintain a rendered HTML reference using the same components and styles as production. Reuse the project's component gallery if available. If starting from scratch, adapt [grid.css](assets/grid.css) and [reference.html](assets/reference.html). Keep one implementation. Do not add a parallel stylesheet to a working system.
+
+## Step 6: Compose the screen
 
 1. App screens use the full window. Don't center a narrow column in an operational tool.
 2. Table columns fit their content. Don't stretch three short columns across the page.
@@ -80,20 +90,22 @@ Never set text below 12px. Touch controls need targets of at least 44px, so rows
 4. Put a line between rows when it helps the eye. Separate groups with space and a heading.
 5. Align numbers on the right and use figures of equal width.
 6. Put facts about a record in labeled fields.
-7. Give each view one primary action. When something blocks it, the button names what is missing.
+7. Emphasize at most one primary action per task. Keep the action name stable and explain any blocker next to it.
 8. Keep positions still while someone enters data.
 9. Open an edit in place or over the page, and return to the same spot.
-10. Long tables scroll inside the page with their header row in view.
-11. Use a small set of type sizes, seven at most, with each one assigned a job.
+10. For long operational tables, keep headers in view. Confine necessary horizontal scrolling to a labeled, keyboard-accessible table region. Avoid nested vertical scroll traps.
+11. Give each text style a job. Start with seven sizes or fewer and reuse them.
 12. Status always has a word. Color alone isn't enough.
 
 Publications and exhibitions follow composition instead of rules 1 to 3. Generous space there can be deliberate. Judge whether it directs attention.
 
-## Step 6: Look at the result
+## Step 7: Test the result
 
-Render at 1440, 1280, 1024, 768 and 390 pixels wide and look at each picture. On a phone, reconsider which information belongs together. Shrinking the desktop layout doesn't count.
+Render at 1440, 1280, 1024, 768, 390 and 320 CSS pixels where supported. Inspect intermediate widths, each transition on both sides, resized panels and 200% text. Use the [optional browser check](scripts/check-layout.cjs) as described in the [grid guide](references/layout.md). Inspect screenshots and interact with the result even if the script passes.
 
-Report before and after figures at 1440 by 900:
+Verify no unintended page overflow, clipping or overlap. Confirm labels still identify values, controls remain reachable, reading and focus order make sense and information survives. Open a record, resize with a filter and draft active, return and check selection, focus, draft and scroll anchor. Test loading, empty, long, error and completed states as applicable.
+
+Compare at 1440 by 900 and report relevant changes plus the worst narrow-width result. For new screens report only measured values.
 
 - Rows or records visible without scrolling.
 - Distance from the top to the first useful item.
@@ -112,9 +124,9 @@ Then ask three questions:
 
 Fix what fails and render again.
 
-## Step 7: Report
+## Step 8: Report
 
-Show the before and after pictures. List what became easier to see, what became easier to do, and what was removed with its reason. Name anything the owner needs to decide.
+Show available before and after views using safe data. Name the tested build, widths, failures, fixes and limits. List what became easier to see, what became easier to do, and what was removed with its reason. Name anything the owner needs to decide.
 
 When the owner rejects a screen, save the picture and the reason in `docs/ui-decisions.md`. Do the same for approvals. Read that file before the next screen.
 

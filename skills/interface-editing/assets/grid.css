@@ -1,0 +1,31 @@
+/* Apply the shell once. Query its available width, including in split views. */
+.layout-shell { container: layout / inline-size; min-inline-size: 0; }
+.layout-grid {
+  --columns: 4;
+  --gutter: 16px;
+  --edge: 16px;
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  column-gap: var(--gutter);
+  row-gap: var(--section-gap, 1.5rem);
+  padding-inline: var(--edge);
+  overflow-wrap: anywhere;
+}
+.layout-grid > * {
+  min-inline-size: 0;
+  grid-column: span var(--span-small, var(--columns));
+}
+@container layout (min-width: 768px) {
+  .layout-grid { --columns: 8; --edge: 20px; }
+  .layout-grid > * { grid-column: span var(--span-medium, var(--columns)); }
+}
+@container layout (min-width: 1024px) {
+  .layout-grid { --columns: 12; --edge: 24px; }
+  .layout-grid > * { grid-column: span var(--span-large, var(--columns)); }
+}
+@container layout (min-width: 1280px) {
+  .layout-grid { --gutter: 24px; --edge: 32px; }
+}
+@container layout (min-width: 1440px) {
+  .layout-grid { --edge: 40px; }
+}
