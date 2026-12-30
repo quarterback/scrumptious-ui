@@ -1,8 +1,8 @@
-# Scrumptious
+# Scrumptious UI
 
-UI design skills for Claude Code, Codex and Cursor.
+Three free UI design skills for Claude Code, Codex and Cursor.
 
-Use Scrumptious to fix layouts that waste space, simplify navigation and write clearer interface copy. Install one skill for a specific problem or combine all three to review a website or app.
+Use Scrumptious UI to fix layouts that waste space, simplify navigation and write clearer interface copy. Install one skill for a specific problem or combine all three to review a website or app.
 
 | Skill | When to use it | What to check |
 | --- | --- | --- |
@@ -17,15 +17,15 @@ Use Scrumptious to fix layouts that waste space, simplify navigation and write c
 Run this command in your project directory. Choose the skills and agents you want when prompted.
 
 ```sh
-npx skills add quarterback/scrumptious
+npx skills add quarterback/scrumptious-ui
 ```
 
 To install one skill, run the line for that skill.
 
 ```sh
-npx skills add quarterback/scrumptious --skill interface-editing
-npx skills add quarterback/scrumptious --skill information-architecture
-npx skills add quarterback/scrumptious --skill ux-writing
+npx skills add quarterback/scrumptious-ui --skill interface-editing
+npx skills add quarterback/scrumptious-ui --skill information-architecture
+npx skills add quarterback/scrumptious-ui --skill ux-writing
 ```
 
 Add `-g` to install a skill across projects. If you already use these skills, their individual names haven’t changed.

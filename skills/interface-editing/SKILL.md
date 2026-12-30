@@ -1,6 +1,6 @@
 ---
 name: "interface-editing"
-description: "Build, audit or fix responsive UI layouts with Scrumptious. Use when a page wastes space, tables are hard to compare, controls get cut off or a design breaks between screen sizes. Apply a shared grid and check the rendered result."
+description: "Build, audit or fix responsive UI layouts with Scrumptious UI. Use when a page wastes space, tables are hard to compare, controls get cut off or a design breaks between screen sizes. Apply a shared grid and check the rendered result."
 license: CC0-1.0
 ---
 

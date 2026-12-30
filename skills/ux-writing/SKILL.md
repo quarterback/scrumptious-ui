@@ -1,6 +1,6 @@
 ---
 name: ux-writing
-description: "Write or audit UI copy with Scrumptious. Use for UX writing, button labels, forms, pricing, confirmations, errors, empty states, onboarding, tooltips and help text. Explain what an action does, what it costs and how to recover if it fails."
+description: "Write or audit UI copy with Scrumptious UI. Use for UX writing, button labels, forms, pricing, confirmations, errors, empty states, onboarding, tooltips and help text. Explain what an action does, what it costs and how to recover if it fails."
 license: CC0-1.0
 metadata:
   author: Vloora
