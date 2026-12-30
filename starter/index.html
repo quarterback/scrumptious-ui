@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Practice editing a screen</title>
+<style>
+  * { box-sizing:border-box }
+  body { margin:0; font:1rem/1.5 system-ui,sans-serif; background:#faf9f5; color:#172c32 }
+  main { max-width:102rem; margin:auto; padding:clamp(.75rem,3vw,2.5rem) }
+  h1,h2,p { margin:0 }
+  h1 { font:normal clamp(2rem,5vw,3.4rem)/1.1 Georgia,serif; letter-spacing:-.035em; margin-bottom:1.3rem }
+  h2 { font-size:1.25rem; line-height:1.25 }
+  button,select { font:inherit; color:inherit; background:white; border:1px solid #8c9897; padding:.5rem .75rem; min-height:44px; cursor:pointer; max-width:100% }
+  :focus-visible { outline:3px solid #ad4206; outline-offset:2px }
+  .row { display:flex; flex-wrap:wrap; gap:.6rem 1rem; align-items:center }
+  select { font-weight:600 }
+  .question { display:grid; grid-template-columns:2fr 1fr; gap:1rem; margin:1.25rem 0 }
+  .question p { margin-top:.4rem; max-width:66ch }
+  summary { cursor:pointer; color:#005f55; font-weight:650; min-height:40px }
+  details { align-self:start; border-left:3px solid #178378; padding-left:1rem }
+  .tools { background:#172c32; color:white; padding:.6rem .85rem; justify-content:space-between }
+  .tools button { background:transparent; border:1px solid #a3b8bc }
+  .tools button[aria-pressed=true] { background:#c3f5cf; border-color:#c3f5cf; color:#122e33 }
+  .tools :focus-visible { outline-color:#ffbd74 }
+  input { accent-color:#3b7565 }
+  input[type=range] { width:clamp(7rem,23vw,25rem); accent-color:#c3f5cf }
+  output { font-variant-numeric:tabular-nums; min-width:4.5rem }
+  .stage { overflow:auto; padding-block:1rem; background:repeating-linear-gradient(135deg,#e4e8e4 0 1px,#edf0ec 1px 7px) }
+  iframe { display:block; margin:auto; border:0; background:white; height:390px }
+  .status { font-size:.9375rem; margin-top:.6rem }
+  @media(max-width:480px) {
+    .tools .row { gap:.5rem; width:100% }
+    .tools label { width:100% }
+    input[type=range] { flex:1; min-width:3rem; width:auto }
+  }
+  @media(max-width:760px) { .question { grid-template-columns:1fr } select { width:100% } }
+</style>
+<main>
+  <h1>Practice editing a screen</h1>
+  <div class="row">
+    <label for="lesson">Exercise</label>
+    <select id="lesson">
+      <option>1. Responsive grids</option>
+      <option>2. Familiar forms</option>
+      <option>3. Visual hierarchy</option>
+      <option>4. Information density</option>
+      <option>5. Finding your way back</option>
+      <option>6. Recovery</option>
+      <option>7. Testing the result</option>
+    </select>
+    <label><input type="checkbox" id="guides"> Show columns</label>
+    <label><input type="checkbox" id="large"> Double the text size</label>
+  </div>
+  <div class="question">
+    <div><h2 id="title"></h2><p id="task"></p></div>
+    <details id="notes"><summary>Compare your reasoning</summary><p id="answer"></p></details>
+  </div>
+  <div class="tools row">
+    <div class="row">
+      <button id="before" aria-pressed="true">Original</button>
+      <button id="after" aria-pressed="false">Revision</button>
+    </div>
+    <div class="row">
+      <label for="width">Preview width</label>
+      <input type="range" id="width" min="320" max="1440" value="960">
+      <output for="width" id="size"></output>
+      <button id="fit">Fit</button>
+    </div>
+  </div>
+  <div class="stage" tabindex="0" role="region" aria-label="Scrollable preview area">
+    <iframe title="Fictional Riverton pool schedule"></iframe>
+  </div>
+  <p class="status" id="status"></p>
+  <p class="status">The preview uses actual CSS pixels. Scroll inside the striped area for wider views. All sessions are fictional.</p>
+</main>
+<template id="schedule">
+
+<meta charset="utf-8">
+<title>Saturday swim lessons</title>
+<style>
+  * { box-sizing:border-box }
+  body { margin:0; font:1rem/1.45 system-ui,sans-serif; color:#142d3d; background:white; --cols:4; --gap:16px; --edge:16px }
+  @media(min-width:768px) { body { --cols:8; --edge:20px } }
+  @media(min-width:1024px) { body { --cols:12; --edge:24px } }
+  @media(min-width:1280px) { body { --edge:32px; --gap:24px } }
+  @media(min-width:1440px) { body { --edge:40px } }
+  main,#lines { display:grid; grid-template-columns:repeat(var(--cols),minmax(0,1fr)); gap:var(--gap); padding:20px var(--edge) }
+  section,aside { grid-column:1/-1; min-width:0; overflow-wrap:anywhere }
+  @media(min-width:768px) {
+    section { grid-column:span 5 }
+    aside { grid-column:span 3 }
+  }
+  @media(min-width:1024px) {
+    section { grid-column:span 8 }
+    aside { grid-column:span 4 }
+  }
+  h1,h2,p { margin:0 0 .6rem }
+  h1 { font-size:1.45rem }
+  h2 { font-size:1.1rem }
+  button,select,input { max-width:100%; background:white; color:inherit; font:inherit; padding:.35rem; border:1px solid #68848c }
+  button { cursor:pointer; min-height:44px; background:#005b51; color:white; padding-inline:.75rem }
+  button.time { font-weight:bold; text-decoration:underline; background:none; color:#005b51; border:0; padding:0; white-space:nowrap }
+  :focus-visible { outline:3px solid #b13f00; outline-offset:2px }
+  table { border-collapse:collapse; font-variant-numeric:tabular-nums; margin-top:.5rem; width:fit-content; max-width:100% }
+  td,th { padding:0 .4rem; text-align:left }
+  th { font-size:.875rem; color:#365964 }
+  td:first-child,th:first-child { padding-left:0 }
+  td:last-child,th:last-child { text-align:right; padding-right:0 }
+  tr:nth-child(even) { background:#f0f5f4 }
+  label { display:block; margin-block:.5rem }
+  #lines { position:fixed; inset:0; pointer-events:none; padding-block:0 }
+  .guides i { background:#397acb20; border-inline:1px solid #397acb50 }
+  .original-1 { --edge:40px; --gap:24px; --cols:12 }
+  .original-1 #lines { width:1044px; position:absolute; grid-template-columns:640px 300px }
+  .original-1 #lines i:nth-child(n+3) { display:none }
+  .original-1 main { grid-template-columns:640px 300px; width:1044px }
+  .original-1 section,.original-1 aside { grid-column:span 1 }
+  .original-3 td:last-child { color:#803b14; font-weight:800; font-size:1.1rem }
+  .original-4 td { padding-block:1.3rem }
+  .original-7 .pool { display:block; width:5ch; overflow:hidden; white-space:nowrap; text-overflow:ellipsis }
+  @media(max-width:480px) {
+    td,th { padding-inline:.2rem }
+    .original-7 .pool { width:3ch }
+  }
+  thead th:last-child { white-space:nowrap }
+  section { container-type:inline-size }
+  @container (width < 17rem) {
+  table, tbody, tr { display:block }
+  thead { position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden }
+  td { display:block; text-align:left; padding:0 }
+  td:last-child::after { content:" places"; font-weight:normal }
+  button.time::after { content:" a.m." }
+  }
+</style>
+<main>
+  <section>
+    <h1>Saturday swim lessons</h1>
+    <div id="list">
+      <label>Pool <select id="filter"><option>All pools</option><option>Elm Pool</option><option>Harbor Pool</option><option>West Riverton Aquatic Center</option></select></label>
+      <div id="sessions"></div>
+    </div>
+    <div id="detail" hidden><p id="chosen"></p><button id="back">Back to schedule</button></div>
+  </section>
+  <aside><h2>Pool hours</h2><p>All pools open at 8 a.m. on Saturday. Bring a towel and a lock.</p></aside>
+</main>
+<div id="lines" aria-hidden="true"></div>
+<script>
+const el = id => document.getElementById(id);
+const filter = el('filter');
+const entries = [['8:30','Elm Pool',0],['9:00','Harbor Pool',2],['9:30','Elm Pool',3],['10:00','Harbor Pool',1],['10:30','West Riverton Aquatic Center',4]];
+let fault = 0, last;
+function rows() {
+  const data = entries.filter(row => !filter.selectedIndex || row[1] === filter.value);
+  const items = data.map(([time,pool,places]) => {
+    const open = '<button class="time" aria-label="View ' + time + ' a.m. at ' + pool + '">' + time + '</button>';
+    if (fault === 2) return '<p>At ' + pool + ', there are ' + places + ' places left for the lesson at ' + open + ' a.m.</p>';
+    return '<tr><td>' + open + '</td><td><span class="pool">' + pool + '</span></td><td>' + (fault === 3 ? 'CHECK AVAILABILITY · ' : '') + places + '</td></tr>';
+  }).join('');
+  el('sessions').innerHTML = fault === 2 ? items : '<table><thead><tr><th>Time (a.m.)</th><th>Pool</th><th>Places</th></tr></thead><tbody>' + items + '</tbody></table>';
+  document.querySelectorAll('.time').forEach((button, i) => {
+    button.onclick = () => {
+      last = button;
+      el('chosen').textContent = data[i][0] + ' a.m. at ' + data[i][1] + ' · ' + data[i][2] + ' places left';
+      el('list').hidden = true;
+      el('detail').hidden = false;
+      el('back').focus();
+    };
+  });
+}
+el('back').onclick = () => {
+  el('list').hidden = false;
+  el('detail').hidden = true;
+  if (fault === 5) { filter.selectedIndex = 0; rows(); }
+  else last.focus();
+};
+filter.onchange = rows;
+const aside = document.querySelector('aside'), hours = aside.innerHTML;
+window.showLesson = (number, revised) => {
+  fault = revised ? 0 : number;
+  document.body.className = (document.body.classList.contains('guides') ? 'guides ' : '') + 'original-' + fault;
+  filter.selectedIndex = 0;
+  el('list').hidden = false;
+  el('detail').hidden = true;
+  rows();
+  aside.innerHTML = hours;
+  if (number === 6) {
+    aside.innerHTML = '<h2>Request a schedule</h2><form><label>First name <input required autocomplete="off"></label><button>Send request</button><p role="status"></p></form>';
+    let retry = false;
+    aside.querySelector('form').onsubmit = event => {
+      event.preventDefault();
+      const status = aside.querySelector('[role=status]');
+      if (fault === 6) { event.target.reset(); status.textContent = 'Error 503'; }
+      else if (!retry) { retry = true; status.textContent = 'We couldn’t send your request. Your name is still here. Try again.'; }
+      else { status.textContent = 'Sample request complete.'; }
+    };
+  }
+  window.scrollTo(0, 0);
+  updateLines();
+};
+function updateLines() {
+  const columns = parseInt(getComputedStyle(document.body).getPropertyValue('--cols'));
+  if (el('lines').childElementCount === columns) return;
+  el('lines').innerHTML = '<i></i>'.repeat(columns);
+
+}
+window.addEventListener('resize', updateLines);
+rows();
+</script>
+</template>
+<script>
+const lessons = [
+  ['When do the two regions stop fitting?', 'Narrow the original from 1,200 to 320 pixels. Find the first width where the schedule runs off the page. Predict what should move, then inspect the revision with the columns visible.', 'The original needs 640 + 300 + 24 + 80 = 1,044 pixels. At 1,043 it overflows. The revision lets the regions share available tracks and stacks them below 768. The schedule stays first.'],
+  ['Which class starts first?', 'Find the earliest lesson with space at Elm Pool. Try the same search in the revision. Name the facts you needed side by side.', 'A timetable aligns times, locations and places. The original repeats them in sentences. In the revision you can scan the pool column and compare the two Elm sessions directly.'],
+  ['Where does your eye go?', 'Find a class with exactly two places left. Decide which part of the original you could remove without losing a fact or an action.', 'The repeated instruction dominates the places column. The revision lets the numbers stand out. The session times still open details.'],
+  ['How many sessions can you compare?', 'Set the preview to 960 pixels. Count the complete rows you can see before scrolling. Compare the revision, then double the text size.', 'The original adds space above and below each value. The revision trims padding but keeps time links usable and lets rows grow when words wrap. Check whether the headings still identify each value.'],
+  ['Can you return to the same list?', 'Filter to Elm Pool. Open the later session and return to the schedule. Repeat in the revision. Check the filter and keyboard focus.', 'The original resets the pool. The revision remembers the pool and returns focus to the time you opened. A parent link by itself cannot restore that context.'],
+  ['What survives a failed request?', 'Enter a name and send the sample request. Compare what you must do next in each version. Nothing leaves this page.', 'The original erases the name and gives no next step. The revision keeps the name and explains how to retry. A second attempt completes the simulation.'],
+  ['Can a screen fit and still fail?', 'Try 390 pixels, then double the text size. Find the full name of the last pool. Compare the versions and explain why a width measurement alone misses this problem.', 'The original truncates the venue inside its cell. The page can report no overflow while concealing the name. The revision allows wrapping and keeps the time and place count identifiable.']
+];
+const byId = id => document.getElementById(id);
+const frame = document.querySelector('iframe');
+const slider = byId('width');
+let revised = false;
+function measure() {
+  const doc = frame.contentDocument;
+  if (!doc || !doc.body) return;
+  const excess = doc.documentElement.scrollWidth - doc.documentElement.clientWidth;
+  byId('status').textContent = excess > 0 ? 'The schedule extends ' + excess + ' px beyond the preview.' : 'The page fits the preview width. Check for hidden text and lost actions.';
+}
+function resize() {
+  frame.width = slider.value;
+  byId('size').textContent = slider.value + ' px';
+  requestAnimationFrame(measure);
+}
+function fit() {
+  slider.value = frame.parentElement.clientWidth;
+  resize();
+}
+function render() {
+  const i = byId('lesson').selectedIndex;
+  [byId('title').textContent, byId('task').textContent, byId('answer').textContent] = lessons[i];
+  byId('before').setAttribute('aria-pressed', !revised);
+  byId('after').setAttribute('aria-pressed', revised);
+  frame.contentWindow.showLesson?.(i + 1, revised);
+  resize();
+}
+function adjust() {
+  frame.contentDocument.body.classList.toggle('guides', byId('guides').checked);
+  frame.contentDocument.documentElement.style.fontSize = byId('large').checked ? '200%' : '100%';
+  requestAnimationFrame(measure);
+}
+byId('lesson').onchange = () => { revised = false; byId('notes').open = false; render(); };
+byId('after').onclick = () => { revised = true; render(); };
+byId('before').onclick = () => { revised = false; render(); };
+byId('fit').onclick = fit;
+byId('guides').onchange = byId('large').onchange = adjust;
+slider.oninput = resize;
+frame.onload = () => { render(); adjust(); };
+fit();
+frame.srcdoc = '<!doctype html><html lang="en">' + document.getElementById("schedule").innerHTML + '</html>';
+</script>
+</html>
