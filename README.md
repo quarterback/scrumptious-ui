@@ -58,7 +58,7 @@ Agents tend to reach for the same cream backgrounds, purple gradients and Inter.
 node .claude/skills/scrumptious-ui/scripts/style.cjs
 ```
 
-It seeds itself from the project name, so a project always gets the same three options. Each option has a light and dark palette, a font pairing from more than 80 free fonts on Fontshare and Fontsource, and a type scale with seven sizes. Every text color passes WCAG 2.2 AA, and the report shows each ratio. Print one option for your stack with `--option=2` and `--format=css`, `shadcn`, `tailwind` or `tokens`. Your agent chooses the option that suits the project, or asks you.
+It seeds itself from the project name, so a project always gets the same three options. Each option takes one neutral and one accent scale from a published color system (Radix Colors, IBM Carbon or Open Color), with light and dark themes. It adds a font pairing from more than 80 free fonts on Fontshare and Fontsource and a seven size type scale fitted to the kind of screen. Every text color passes WCAG 2.2 AA, and the report shows each ratio. Pass `--brand=#RRGGBB` to keep an existing brand color. Print one option for your stack with `--option=2` and `--format=css`, `shadcn`, `tailwind` or `tokens`. Your agent chooses the option that suits the project, or asks you.
 
 ## Check a layout
 
@@ -68,7 +68,7 @@ The [grid guide](skills/scrumptious-ui/references/grid.md) covers shared grid pr
 node skills/scrumptious-ui/scripts/check-layout.cjs http://localhost:3000/rooms --breaks=680 --out=/tmp/rooms-review
 ```
 
-The checker reports page overflow, browser exceptions, arrow glyphs, text below its WCAG contrast ratio, faint form control edges and click targets under 24 pixels. Add `--scheme=dark` to check a dark theme. Scrumptious UI uses labels such as “Back to results” and “Next page” instead of arrows. A clipped name, a missing action or a broken return path still requires inspection. For repository checks with Playwright installed, run `node tests/layout.cjs` and `node tests/checker.cjs`. Run `node tests/style.cjs` to check the generator. Set `CHROMIUM_PATH` to use an existing Chromium executable.
+The checker reports page overflow, browser exceptions, arrow glyphs, text below its WCAG contrast ratio, images without alt text, pages with more than eight text sizes, faint form control edges and click targets under 24 pixels. Add `--scheme=dark` to check a dark theme. Scrumptious UI uses labels such as “Back to results” and “Next page” instead of arrows. A clipped name, a missing action or a broken return path still requires inspection. For repository checks with Playwright installed, run `node tests/layout.cjs` and `node tests/checker.cjs`. Run `node tests/style.cjs` to check the generator. Set `CHROMIUM_PATH` to use an existing Chromium executable.
 
 ## UX writing
 

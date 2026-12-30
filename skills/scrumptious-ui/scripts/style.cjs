@@ -8,8 +8,10 @@ const path = require('node:path');
 
 const HELP = `Usage: node style.cjs [options]
 
-Prints three style options for this project: a light and dark palette, a font
-pairing and a type scale. Every text and control color is checked against WCAG 2.2 AA.
+Prints three style options for this project. Each takes one neutral scale and one
+accent scale from a published color system (Radix Colors, IBM Carbon or Open Color),
+with light and dark themes, a font pairing and a type scale. Every text and control
+color is checked against WCAG 2.2 AA.
 
   --name=NAME        Project name for the seed. Defaults to package.json "name",
                      then the folder name.
@@ -17,7 +19,11 @@ pairing and a type scale. Every text and control color is checked against WCAG 2
   --option=1|2|3     Print one option in the chosen format.
   --format=FORMAT    report (default), css, shadcn, tailwind, tokens or json.
   --source=SOURCE    any (default), fontshare or fontsource.
-  --ground=MODE      Force the default ground: light, field or dark.
+  --ground=MODE      Force the default theme: light or dark.
+  --brand=#RRGGBB    Keep an existing brand color: every option uses the accent
+                     scale closest to it.
+  --scale=KIND       site (default) for marketing pages and sites, app for tools
+                     and dashboards, editorial for long reading.
   --allow=LIST       Lift a ban the owner asked to lift: purple, cream.
   --help             Show this message.`;
 
@@ -89,44 +95,13 @@ function color(L, C, H) {
   const channels = linearFromLch(L, C, H).map(v => Math.round(Math.min(1, Math.max(0, encode(v))) * 255));
   const hex = '#' + channels.map(v => v.toString(16).padStart(2, '0')).join('');
   const [r, g, b] = channels.map(v => decode(v / 255));
-  return { l: L, c: C, h: H, hex, lum: 0.2126 * r + 0.7152 * g + 0.0722 * b, oklch: `oklch(${L} ${C} ${H})` };
+  return { l: L, c: C, h: H, hex, lum: 0.2126 * r + 0.7152 * g + 0.0722 * b, css: hex };
 }
 function contrast(a, b) {
   const [hi, lo] = a.lum > b.lum ? [a.lum, b.lum] : [b.lum, a.lum];
   return (hi + 0.05) / (lo + 0.05);
 }
 const passes = (fg, backs, target) => backs.every(bg => contrast(fg, bg) >= target);
-
-// Walk lightness away from the backgrounds until the color passes against all of them.
-function fit(hue, chromaShare, backs, target, darker) {
-  const step = darker ? -0.002 : 0.002;
-  for (let L = backs[0].l; L >= 0 && L <= 1; L += step) {
-    const candidate = color(L, maxChroma(L, hue) * chromaShare, hue);
-    if (passes(candidate, backs, target)) return candidate;
-  }
-  return color(darker ? 0 : 1, 0, hue);
-}
-// Lightness where a hue reaches its strongest color.
-function cusp(hue) {
-  let best = 0.6, most = 0;
-  for (let L = 0.3; L <= 0.95; L += 0.01) {
-    const c = maxChroma(L, hue);
-    if (c > most) { most = c; best = L; }
-  }
-  return best;
-}
-// A fill strong enough to carry text in one of the two inks.
-function fill(hue, shift, share, dark, light) {
-  let L = Math.min(0.92, Math.max(0.36, cusp(hue) + shift));
-  for (let i = 0; i < 400; i++) {
-    const swatch = color(L, maxChroma(L, hue) * share, hue);
-    const on = contrast(dark, swatch) >= contrast(light, swatch) ? dark : light;
-    if (contrast(on, swatch) >= 4.5) return { fill: swatch, on };
-    L += on === dark ? 0.004 : -0.004;
-  }
-  const swatch = color(0.25, maxChroma(0.25, hue) * share, hue);
-  return { fill: swatch, on: light };
-}
 
 // Colors people already read as the generic AI look. Matches within this OKLab distance are rejected.
 const STAPLES = {
@@ -144,68 +119,101 @@ function staple(swatch) {
     (Math.hypot(other[1], other[2]) < 0.05 ? 0.012 : 0.045));
   return hit && hit[0];
 }
-const isPurple = h => h >= 262 && h <= 318;
 const isCream = s => s.l > 0.86 && s.h >= 45 && s.h <= 115 && s.c > 0.005 && s.c < 0.06;
 
-function hueName(h) {
-  const names = [[10, 'pink'], [40, 'red'], [70, 'orange'], [105, 'yellow'], [130, 'lime'], [165, 'green'],
-    [195, 'teal'], [222, 'cyan'], [262, 'blue'], [290, 'violet'], [318, 'purple'], [345, 'magenta'], [361, 'pink']];
-  return names.find(([limit]) => h < limit)[1];
+// A color from a hex value in a published scale, with what contrast checks need.
+function swatch(value) {
+  const n = parseInt(value.slice(1), 16);
+  const [r, g, b] = [n >> 16, (n >> 8) & 255, n & 255].map(v => decode(v / 255));
+  const [L, A, B] = linearToOklab([r, g, b]);
+  const c = Math.hypot(A, B);
+  return { l: round(L, 3), c: round(c, 3), h: round(wrapHue((Math.atan2(B, A) * 180) / Math.PI), 1),
+    hex: value.toLowerCase(), css: value.toLowerCase(), lum: 0.2126 * r + 0.7152 * g + 0.0722 * b };
 }
-function describe(s) {
-  if (s.c < 0.02) return s.l > 0.94 ? 'near white' : s.l < 0.3 ? 'near black' : 'gray';
-  const tone = s.l > 0.85 ? 'pale ' : s.l > 0.72 ? 'bright ' : s.l < 0.32 ? 'dark ' : s.l < 0.5 ? 'deep ' : s.c > 0.14 ? 'vivid ' : '';
-  return tone + hueName(s.h);
+const SYSTEMS = JSON.parse(fs.readFileSync(path.join(__dirname, '../assets/colors.json'), 'utf8')).systems;
+// Steps ordered from the page background outward, so a lower index sits closer to the ground.
+function steps(system, entry, dark, neutral) {
+  const light = entry.light.map(swatch);
+  if (system.ownDark) return dark ? entry.dark.map(swatch) : light;
+  if (dark) return [...light].reverse();
+  return neutral ? [swatch(system.white), ...light] : light;
+}
+const first = (list, test) => list.find(test);
+// A fill that stands out from the page at 3:1 and carries text at 4.5:1.
+function solid(scale, backs, inks, preferred) {
+  const ok = scale.map((c, i) => {
+    const on = [...inks].sort((x, y) => contrast(y, c) - contrast(x, c))[0];
+    return { c, i, on, good: passes(c, backs, 3) && contrast(on, c) >= 4.5 };
+  }).filter(x => x.good);
+  if (!ok.length) return null;
+  return ok.find(x => x.i === preferred) || ok.sort((x, y) => y.c.c - x.c.c)[0];
 }
 
-// One theme from fixed choices, so the light and dark themes of an option match.
-function theme(dark, groundSwatch, p) {
-  const ground = groundSwatch;
-  const surface = color(ground.l + (dark ? 0.05 : -0.035), ground.c + 0.006, ground.h);
-  const backs = [ground, surface];
-  const down = !dark;
-  const ink = fit(p.inkHue, p.inkShare, backs, p.inkTarget, down);
-  const inkMuted = fit(p.inkHue, p.inkShare * 1.3, backs, 5, down);
-  const darkInk = dark ? color(0.2, 0.02, p.inkHue) : ink;
-  const lightInk = dark ? ink : color(0.985, 0.008, p.inkHue);
-  const primary = fill(p.primaryHue, p.primaryShift, p.primaryShare, darkInk, lightInk);
-  const secondary = fill(p.secondaryHue, p.secondaryShift, p.secondaryShare, darkInk, lightInk);
-  const link = fit(p.primaryHue, 1, backs, 4.6, down);
-  const accentText = fit(p.secondaryHue, 1, backs, 4.6, down);
-  const hairline = color(ground.l + (dark ? 0.1 : -0.1), ground.c, ground.h);
-  const controlBorder = fit(p.inkHue, p.inkShare, backs, 3.2, down);
-  const focusOptions = [secondary.fill, link, primary.fill, ink];
-  const focus = focusOptions.find(c => passes(c, [ground, surface, primary.fill], 3)) ||
-    focusOptions.find(c => passes(c, backs, 3)) || ink;
+// One theme: one neutral scale and one accent scale from one system. Status scales appear only for status.
+function theme(system, neutralName, accentName, dark) {
+  const N = steps(system, system.neutrals[neutralName], dark, true);
+  const A = steps(system, system.accents[accentName], dark);
+  const ground = N[0], surface = N[1], backs = [ground, surface];
+  const ink = N[N.length - 1];
+  const inkMuted = first(N.slice(2), c => passes(c, backs, 4.5));
+  const hairline = first(N.slice(1), c => contrast(c, ground) >= 1.2) || N[2];
+  const controlBorder = first(N, c => passes(c, backs, 3));
+  // Radix designs step 9 as its solid color.
+  const primary = solid(A, backs, [ground, ink], system.ownDark ? 8 : -1);
+  const link = first(A, c => passes(c, backs, 4.5));
+  if (!inkMuted || !controlBorder || !primary || !link) return null;
+  const accentTint = first(A.slice(1, 4), c => contrast(ink, c) >= 4.5) || surface;
+  const focus = first(A, c => passes(c, [...backs, primary.c], 3)) || first(A, c => passes(c, backs, 3));
   const status = {};
-  for (const [name, hue] of [['danger', 27], ['success', 150], ['warning', 75]]) {
-    const tint = color(ground.l + (dark ? 0.06 : -0.025), 0.05, hue);
-    const text = fit(hue, 1, [ground, surface, tint], 4.6, down);
-    status[name] = { text, tint };
+  for (const [role, name] of Object.entries(system.status)) {
+    const S = steps(system, system.accents[name], dark);
+    // A tint behind status text, or the surface when the scale has no tint that dark.
+    const tint = [S[dark ? 2 : 1], surface].find(t => S.some(c => passes(c, [...backs, t], 4.5))) || surface;
+    const text = first(S, c => passes(c, [...backs, tint], 4.5)) || ink;
+    status[role] = { text, tint, fill: solid(S, backs, [ground, ink], system.ownDark ? 8 : -1) };
   }
-  const danger = fill(27, 0, 1, darkInk, lightInk);
-  const accentTint = color(ground.l + (dark ? 0.08 : -0.05), Math.max(0.03, ground.c + 0.025), p.secondaryHue);
-  const chart = p.chartHues.map(h => fit(h, 1, backs, 3, down));
+  const danger = status.danger.fill || primary;
+  const aMarks = A.filter(c => contrast(c, ground) >= 3);
+  const nMarks = N.filter(c => contrast(c, ground) >= 3 && c !== ink);
+  const chart = [...new Map([primary.c, aMarks[aMarks.length - 1], nMarks[0], aMarks[0], nMarks[nMarks.length - 1], ...aMarks]
+    .filter(Boolean).map(c => [c.hex, c])).values()].slice(0, 5);
+  while (chart.length < 5) chart.push(chart[chart.length % Math.max(1, chart.length)]);
   const roles = {
     ground, surface, ink, 'ink-muted': inkMuted, hairline, 'control-border': controlBorder,
-    primary: primary.fill, 'on-primary': primary.on, secondary: secondary.fill, 'on-secondary': secondary.on,
-    link, 'accent-text': accentText, 'accent-tint': accentTint, focus,
-    'danger': status.danger.text, 'danger-tint': status.danger.tint, 'danger-fill': danger.fill, 'on-danger': danger.on,
-    'success': status.success.text, 'success-tint': status.success.tint,
-    'warning': status.warning.text, 'warning-tint': status.warning.tint,
+    primary: primary.c, 'on-primary': primary.on, secondary: ink, 'on-secondary': ground,
+    link, 'accent-text': link, 'accent-tint': accentTint, focus,
+    danger: status.danger.text, 'danger-tint': status.danger.tint, 'danger-fill': danger.c, 'on-danger': danger.on,
+    success: status.success.text, 'success-tint': status.success.tint,
+    warning: status.warning.text, 'warning-tint': status.warning.tint,
   };
   chart.forEach((c, i) => { roles['chart-' + (i + 1)] = c; });
   const checks = [
-    ['ink', 'ground', 4.5], ['ink', 'surface', 4.5], ['ink-muted', 'ground', 4.5], ['ink-muted', 'surface', 4.5],
-    ['link', 'ground', 4.5], ['link', 'surface', 4.5], ['accent-text', 'ground', 4.5], ['ink', 'accent-tint', 4.5],
-    ['on-primary', 'primary', 4.5], ['on-secondary', 'secondary', 4.5], ['on-danger', 'danger-fill', 4.5],
+    ['ink', 'ground', 7], ['ink', 'surface', 7], ['ink-muted', 'ground', 4.5], ['ink-muted', 'surface', 4.5],
+    ['link', 'ground', 4.5], ['link', 'surface', 4.5], ['ink', 'accent-tint', 4.5],
+    ['primary', 'ground', 3], ['on-primary', 'primary', 4.5], ['on-secondary', 'secondary', 4.5], ['on-danger', 'danger-fill', 4.5],
     ['danger', 'ground', 4.5], ['danger', 'danger-tint', 4.5], ['success', 'ground', 4.5], ['success', 'success-tint', 4.5],
     ['warning', 'ground', 4.5], ['warning', 'warning-tint', 4.5],
     ['control-border', 'ground', 3], ['control-border', 'surface', 3], ['focus', 'ground', 3], ['focus', 'surface', 3],
     ...chart.map((_, i) => ['chart-' + (i + 1), 'ground', 3]),
   ].map(([fg, bg, need]) => ({ fg, bg, need, ratio: round(contrast(roles[fg], roles[bg]), 2) }));
-  checks.push({ fg: 'focus', bg: 'primary', need: null, ratio: round(contrast(focus, primary.fill), 2) });
+  checks.push({ fg: 'focus', bg: 'primary', need: null, ratio: round(contrast(focus, primary.c), 2) });
   return { roles, checks };
+}
+
+// Accent and neutral pairs a system allows, without banned accents.
+function pairings(system, allow) {
+  const out = [];
+  for (const [accent, entry] of Object.entries(system.accents)) {
+    if (entry.purple && !allow.has('purple')) continue;
+    for (const neutral of Object.keys(system.neutrals)) {
+      const paired = !system.pairs || neutral === 'gray' || (system.pairs[neutral] || []).includes(accent);
+      if (paired) out.push([neutral, accent]);
+    }
+  }
+  return out;
+}
+function strongest(entry) {
+  return entry.light.map(swatch).sort((x, y) => y.c - x.c)[0];
 }
 
 function chooseFonts(rand, library, source, used) {
@@ -252,13 +260,19 @@ function install(font, used = []) {
   return { from: 'Fontsource', npm: `npm install ${pkg}`, imports: imports.map(i => `import '${i}';`) };
 }
 
-// Seven sizes. Phones use a gentle ratio, wide screens the chosen one, with fluid steps between.
-function typeScale(rand, fonts) {
-  const base = pick(rand, [1, 1, 1.0625, 1.125]);
-  const wide = pick(rand, [1.25, 1.333, 1.414, 1.5]);
-  const narrow = 1.2;
-  // Caps keep the largest sizes usable on wide screens with steep ratios.
-  const caps = { 5: 6, 4: 4.5, 3: 3.25 };
+// Seven sizes, fitted to the kind of screen. Phones use a gentler ratio than wide screens.
+const SCALES = {
+  app: { base: [1, 1], wide: [1.125, 1.2], narrow: 1.125, caps: { 5: 2.5, 4: 2, 3: 1.5, 2: 1.25 } },
+  site: { base: [1, 1.0625], wide: [1.2, 1.25], narrow: 1.15, caps: { 5: 4, 4: 3, 3: 2.125, 2: 1.5 } },
+  editorial: { base: [1.0625, 1.125], wide: [1.25, 1.333], narrow: 1.2, caps: { 5: 5, 4: 3.75, 3: 2.5, 2: 1.75 } },
+};
+function typeScale(rand, fonts, kind = 'site') {
+  const scale = SCALES[kind];
+  const base = pick(rand, scale.base);
+  const wide = pick(rand, scale.wide);
+  const narrow = scale.narrow;
+  // Caps keep the largest sizes in proportion to the screen, even with a steep ratio.
+  const caps = scale.caps;
   const fluid = step => {
     const min = base * narrow ** step, max = Math.max(min, Math.min(base * wide ** step, caps[step] || Infinity));
     const slope = (max - min) / (90 - 22.5); // rem per rem of viewport, from 360px to 1440px
@@ -280,60 +294,41 @@ function typeScale(rand, fonts) {
     label: { font: 'text', size: { min: 0.875, max: 0.875, css: '0.875rem' }, leading: 1.3, tracking: '0', weight: nearestWeight(fonts.text, 600) },
     code: { font: 'mono', size: { min: 0.9375, max: 0.9375, css: '0.9375em' }, leading: bodyLeading, tracking: '0', weight: nearestWeight(fonts.mono, 400) },
   };
-  return { base, narrow, wide, measure: '65ch', strong: nearestWeight(fonts.text, 700), roles };
+  return { kind, base, narrow, wide, measure: '65ch', strong: nearestWeight(fonts.text, 700), roles };
 }
 
 function makeOption(rand, index, ctx) {
-  for (let attempt = 0; attempt < 40; attempt++) {
-    const allowed = h => ctx.allow.has('purple') || !isPurple(wrapHue(h));
-    // Move a banned hue out of the purple band, spread across blue, pink and red.
-    const settle = h => { h = wrapHue(h); return allowed(h) ? h : h < 280 ? h - 40 : h < 299 ? h + 60 : wrapHue(h + 80); };
-    const primaryHue = settle(ctx.baseHue + index * 120 + between(rand, -25, 25) + attempt * 23);
-    const relation = pick(rand, [180, 150, -150, 120, -120, 45, -45]);
-    // Keep the two accents at least 40 degrees apart, also after a banned hue moves.
-    const apart = h => Math.abs(((h - primaryHue + 540) % 360) - 180) >= 40;
-    const secondaryHue = [primaryHue + relation + between(rand, -12, 12), primaryHue + 150, primaryHue - 150]
-      .map(settle).find(apart) ?? wrapHue(primaryHue + 180);
-    const mode = ctx.ground || ctx.modes[index];
-    const groundHue = settle(pick(rand, [primaryHue, secondaryHue, between(rand, 0, 360)]));
-    let groundLight;
-    if (mode === 'field') {
-      const L = between(rand, 0.87, 0.94);
-      // Warm fields need real color, or they read as cream.
-      const floor = groundHue >= 45 && groundHue <= 115 ? 0.1 : 0.065;
-      groundLight = color(L, Math.max(floor, maxChroma(L, groundHue) * between(rand, 0.45, 0.75)), groundHue);
-    } else {
-      groundLight = color(between(rand, 0.975, 0.995), rand() < 0.3 ? 0 : between(rand, 0.006, 0.02), groundHue);
-    }
-    if (isCream(groundLight) && !ctx.allow.has('cream')) groundLight = color(groundLight.l, 0, groundLight.h);
-    const groundDark = color(between(rand, 0.17, 0.23), between(rand, 0.015, 0.045), groundHue);
-    const spread = between(rand, 0, 360);
-    const p = {
-      primaryHue, secondaryHue,
-      inkHue: rand() < 0.5 ? primaryHue : groundHue,
-      inkShare: between(rand, 0.15, 0.4),
-      inkTarget: between(rand, 11, 15),
-      primaryShift: between(rand, -0.12, 0.05), primaryShare: between(rand, 0.85, 1),
-      secondaryShift: between(rand, -0.1, 0.08), secondaryShare: between(rand, 0.75, 1),
-      chartHues: [primaryHue, secondaryHue, settle(spread), settle(spread + 72), settle(spread + 144)],
-    };
-    const light = theme(false, groundLight, p);
-    const darkTheme = theme(true, groundDark, p);
-    const watched = ['ground', 'primary', 'secondary', 'link'].flatMap(r => [light.roles[r], darkTheme.roles[r]]);
-    const clash = watched.map(staple).find(Boolean);
-    const purple = !ctx.allow.has('purple') && watched.some(s => s.c > 0.04 && isPurple(s.h));
-    const cream = !ctx.allow.has('cream') && isCream(light.roles.ground);
-    const failed = [...light.checks, ...darkTheme.checks].some(c => c.need && c.ratio < c.need);
-    if (clash || purple || cream || failed) continue;
-    const fonts = chooseFonts(rand, ctx.library, ctx.source, ctx.usedFonts);
-    const type = typeScale(rand, fonts);
-    const radius = pick(rand, ['0', '0.125rem', '0.25rem', '0.375rem', '0.5rem']);
-    const lead = mode === 'dark' ? 'dark' : 'light';
-    const shown = lead === 'dark' ? darkTheme.roles : light.roles;
-    const title = `${describe(shown.primary)} and ${describe(shown.secondary)} on ${describe(shown.ground)}`;
-    return { option: index + 1, title, ground: mode, defaultTheme: lead, radius, light, dark: darkTheme, fonts, type };
+  const system = ctx.systems[index % ctx.systems.length];
+  let pairs = pairings(system, ctx.allow).filter(([, a]) => !ctx.usedAccents.has(a));
+  if (ctx.brand) {
+    // Keep the owner's brand: use the accent scale closest to it, with each neutral it pairs with.
+    const brand = hexToLab(ctx.brand);
+    const distance = a => { const lab = hexToLab(strongest(system.accents[a]).hex); return Math.hypot(lab[0] - brand[0], lab[1] - brand[1], lab[2] - brand[2]); };
+    const best = [...new Set(pairs.map(([, a]) => a))].sort((x, y) => distance(x) - distance(y))[0];
+    pairs = pairs.filter(([, a]) => a === best);
   }
-  throw Error('Could not build option ' + (index + 1) + ' for this seed. Try another --seed.');
+  for (let i = pairs.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [pairs[i], pairs[j]] = [pairs[j], pairs[i]]; }
+  const lead = ctx.ground || ctx.leads[index];
+  for (const [neutral, accent] of pairs) {
+    const light = theme(system, neutral, accent, false);
+    const darkTheme = theme(system, neutral, accent, true);
+    if (!light || !darkTheme) { if (process.env.SCRUMPTIOUS_DEBUG) console.error(system.name, neutral, accent, 'no theme', !!light, !!darkTheme); continue; }
+    const watched = ['primary', 'link'].flatMap(r => [light.roles[r], darkTheme.roles[r]]);
+    if (watched.map(staple).find(Boolean)) continue;
+    if (!ctx.allow.has('cream') && isCream(light.roles.ground)) continue;
+    if ([...light.checks, ...darkTheme.checks].some(c => c.need && c.ratio < c.need)) {
+      if (process.env.SCRUMPTIOUS_DEBUG) console.error(system.name, neutral, accent, [...light.checks, ...darkTheme.checks].filter(c => c.need && c.ratio < c.need).map(c => c.fg + '/' + c.bg + ' ' + c.ratio).join(', '));
+      continue;
+    }
+    ctx.usedAccents.add(accent);
+    const fonts = chooseFonts(rand, ctx.library, ctx.source, ctx.usedFonts);
+    const type = typeScale(rand, fonts, ctx.scale);
+    const radius = pick(rand, ['0', '0.125rem', '0.25rem', '0.375rem', '0.5rem']);
+    const colors = { system: system.name, version: system.version, license: system.license, url: system.url, neutral, accent };
+    const title = `${system.name}, ${neutral} with ${accent}`;
+    return { option: index + 1, title, colors, defaultTheme: lead, radius, light, dark: darkTheme, fonts, type };
+  }
+  throw Error('Could not build option ' + (index + 1) + ' from ' + system.name + '. Try another --seed or --brand.');
 }
 
 function projectName(cwd) {
@@ -344,19 +339,16 @@ function projectName(cwd) {
   return path.basename(cwd);
 }
 
-function generate({ name, seed, source = 'any', ground, allow = [] } = {}) {
+function generate({ name, seed, source = 'any', ground, allow = [], brand, scale = 'site' } = {}) {
   const library = JSON.parse(fs.readFileSync(path.join(__dirname, '../assets/fonts.json'), 'utf8'));
   const label = name || projectName(process.cwd());
   const seedText = seed || label;
   const rand = seeded('scrumptious-ui:' + seedText);
-  const modes = ['light', 'field', 'dark'];
-  for (let i = modes.length - 1; i > 0; i--) {
-    const j = Math.floor(rand() * (i + 1));
-    [modes[i], modes[j]] = [modes[j], modes[i]];
-  }
-  const ctx = { library, source, ground, allow: new Set(allow), baseHue: rand() * 360, modes, usedFonts: new Set() };
+  const shuffle = list => { for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; } return list; };
+  const ctx = { library, source, ground, brand, scale, allow: new Set(allow), systems: shuffle([...SYSTEMS]),
+    leads: shuffle(['light', 'light', 'dark']), usedFonts: new Set(), usedAccents: new Set() };
   const options = [0, 1, 2].map(i => makeOption(rand, i, ctx));
-  return { project: label, seed: seedText, options };
+  return { project: label, seed: seedText, brand, options };
 }
 
 // Output formats.
@@ -364,7 +356,7 @@ const ROLE_ORDER = ['ground', 'surface', 'ink', 'ink-muted', 'hairline', 'contro
   'secondary', 'on-secondary', 'link', 'accent-text', 'accent-tint', 'focus', 'danger', 'danger-tint',
   'danger-fill', 'on-danger', 'success', 'success-tint', 'warning', 'warning-tint',
   'chart-1', 'chart-2', 'chart-3', 'chart-4', 'chart-5'];
-const vars = (roles, prefix, indent = '  ') => ROLE_ORDER.map(r => `${indent}--${prefix}${r}: ${roles[r].oklch};`).join('\n');
+const vars = (roles, prefix, indent = '  ') => ROLE_ORDER.map(r => `${indent}--${prefix}${r}: ${roles[r].css};`).join('\n');
 function fontVars(o) {
   return ['display', 'text', 'mono'].map(k => `  --family-${k}: ${family(o.fonts[k]).stack};`).join('\n');
 }
@@ -399,6 +391,7 @@ function header(result, o) {
     return `   ${label}: ${how.npm ? how.npm + ', then ' + how.imports.join(' ') : how.link}`;
   });
   return `/* Scrumptious UI style, option ${o.option} for ${result.project} (seed "${result.seed}"): ${o.title}.
+   Colors: ${o.colors.neutral} and ${o.colors.accent} from ${o.colors.system} ${o.colors.version} (${o.colors.license}), ${o.colors.url}
    Every text pair passes WCAG 2.2 AA. Run style.cjs without --format to see the contrast table.
    Load the fonts once, in the app's root layout or entry file:
 ${[...new Set(load)].join('\n')} */`;
@@ -440,7 +433,7 @@ function shadcnVars(roles, indent = '  ') {
     'sidebar-primary': 'primary', 'sidebar-primary-foreground': 'on-primary', 'sidebar-accent': 'accent-tint',
     'sidebar-accent-foreground': 'ink', 'sidebar-border': 'hairline', 'sidebar-ring': 'focus',
   };
-  return Object.entries(map).map(([k, r]) => `${indent}--${k}: ${roles[r].oklch};`).join('\n');
+  return Object.entries(map).map(([k, r]) => `${indent}--${k}: ${roles[r].css};`).join('\n');
 }
 function themeInline(o, extraColors) {
   const colors = extraColors.map(r => `  --color-${r}: var(--${r});`).join('\n');
@@ -542,13 +535,13 @@ function report(result) {
     `Seed: "${result.seed}". The same seed always gives these three options. Pass --seed only when the owner wants different ones.`, ''];
   for (const o of result.options) {
     out.push(`## Option ${o.option}: ${o.title}`, '');
-    out.push(`Default theme: ${o.defaultTheme}. Corner radius: ${o.radius}.`, '');
+    out.push(`Colors: the ${o.colors.neutral} neutral scale and the ${o.colors.accent} accent scale from ${o.colors.system} ${o.colors.version} (${o.colors.license}). Default theme: ${o.defaultTheme}. Corner radius: ${o.radius}.`, '');
     for (const k of ['display', 'text', 'mono']) {
       const f = o.fonts[k];
       const how = install(f, weightsFor(o, k));
       out.push(`- ${k === 'mono' ? 'Code (only if the project shows code or fixed width data)' : k === 'display' ? 'Display and large headings' : 'Text, small headings and labels'}: ${f.name}, ${f.category}, from ${how.from}. ${how.npm ? how.npm + ', then ' + how.imports.join(' ') : how.link}`);
     }
-    out.push('', `Type: body ${o.type.base}rem, scale ${o.type.narrow} on phones to ${o.type.wide} on wide screens, line length ${o.type.measure}.`, '');
+    out.push('', `Type for a ${o.type.kind} screen: body ${o.type.base}rem, scale ${o.type.narrow} on phones to ${o.type.wide} on wide screens, line length ${o.type.measure}.`, '');
     out.push('| Role | Font | Size | Line height | Weight |', '| --- | --- | --- | --- | --- |');
     for (const [name, r] of Object.entries(o.type.roles)) {
       const size = r.size.min === r.size.max ? r.size.css : `${r.size.min} to ${r.size.max}rem`;
@@ -578,7 +571,9 @@ function parse(args) {
     else if (key === 'option' && /^[123]$/.test(value)) opts.option = Number(value);
     else if (key === 'format' && ['report', 'css', 'shadcn', 'tailwind', 'tokens', 'json'].includes(value)) opts.format = value;
     else if (key === 'source' && ['any', 'fontshare', 'fontsource'].includes(value)) opts.source = value;
-    else if (key === 'ground' && ['light', 'field', 'dark'].includes(value)) opts.ground = value;
+    else if (key === 'ground' && ['light', 'dark'].includes(value)) opts.ground = value;
+    else if (key === 'brand' && /^#[0-9a-fA-F]{6}$/.test(value)) opts.brand = value.toLowerCase();
+    else if (key === 'scale' && ['app', 'site', 'editorial'].includes(value)) opts.scale = value;
     else if (key === 'allow') opts.allow = value.split(',').filter(v => ['purple', 'cream'].includes(v));
     else throw Error('Invalid option ' + arg);
   }

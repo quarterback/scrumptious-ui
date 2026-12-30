@@ -87,7 +87,8 @@ function findAccessIssues() {
     for (let node = el; node && node.nodeType === 1; node = node.parentElement) value *= Number(getComputedStyle(node).opacity);
     return value;
   };
-  const contrast = [], unknown = [], edges = [], targets = [];
+  const contrast = [], unknown = [], edges = [], targets = [], images = [];
+  const sizes = new Set(), headings = [];
   const seen = new Set();
   function visit(root) {
     for (const el of root.querySelectorAll('*')) {
@@ -95,8 +96,21 @@ function findAccessIssues() {
       if (el.closest('script,style,template,noscript,svg')) continue;
       if (!el.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue;
       const disabled = el.closest(':disabled,[aria-disabled="true"],[inert]');
+      // Every image needs a text alternative. Decorative images say so with alt="".
+      if ((el.matches('img,input[type=image],area') && !el.hasAttribute('alt')) ||
+        (el.matches('[role=img],svg[role=img]') && !el.getAttribute('aria-label') && !el.getAttribute('aria-labelledby') && !el.querySelector(':scope > title'))) {
+        images.push({ element: name(el) });
+      }
       const hasText = [...el.childNodes].some(n => n.nodeType === Node.TEXT_NODE && n.nodeValue.trim()) ||
         (el.matches('input:not([type=hidden],[type=checkbox],[type=radio],[type=range],[type=color],[type=file]),textarea,select') && (el.value || el.placeholder));
+      if (hasText) {
+        const style = getComputedStyle(el);
+        sizes.add(Math.round(parseFloat(style.fontSize) * 2) / 2);
+        if (/^h[1-6]$/.test(el.localName)) {
+          const lines = Math.round(el.getBoundingClientRect().height / (parseFloat(style.lineHeight) || parseFloat(style.fontSize) * 1.2));
+          if (lines > 3) headings.push({ element: name(el), lines });
+        }
+      }
       if (hasText && !disabled) {
         const style = getComputedStyle(el);
         const fg = rgba(style.color);
@@ -144,7 +158,7 @@ function findAccessIssues() {
     }
   }
   visit(document);
-  return { contrast, unknown: unknown.length, edges, targets };
+  return { contrast, unknown: unknown.length, edges, targets, images, sizes: [...sizes].sort((a, b) => a - b), headings };
 }
 
 async function run([target, ...options]) {
@@ -184,7 +198,7 @@ async function run([target, ...options]) {
         return { title: document.title, overflow: root.scrollWidth - root.clientWidth, height: root.scrollHeight };
       });
       const arrowGlyphs = [];
-      const access = { contrast: [], unknownBackgrounds: 0, controlEdges: [], smallTargets: [] };
+      const access = { contrast: [], unknownBackgrounds: 0, controlEdges: [], smallTargets: [], missingAlt: [], fontSizes: [], longHeadings: [] };
       for (const [frame, context] of page.frames().entries()) {
         for (const hit of await context.evaluate(findArrowGlyphs)) arrowGlyphs.push({ frame, ...hit });
         const found = await context.evaluate(findAccessIssues);
@@ -192,6 +206,9 @@ async function run([target, ...options]) {
         access.controlEdges.push(...found.edges.map(hit => ({ frame, ...hit })));
         access.smallTargets.push(...found.targets.map(hit => ({ frame, ...hit })));
         access.unknownBackgrounds += found.unknown;
+        access.missingAlt.push(...found.images.map(hit => ({ frame, ...hit })));
+        // The type system belongs to the page itself, so only the top frame counts.
+        if (frame === 0) { access.fontSizes = found.sizes; access.longHeadings = found.headings; }
       }
       if (out) await page.screenshot({ path: path.join(out, width + '.png') });
       results.push({ width, scheme, ...metrics, arrowGlyphs, ...access, errors });
@@ -201,7 +218,9 @@ async function run([target, ...options]) {
     await browser.close();
   }
   console.log(JSON.stringify(results, null, 2));
-  if (results.some(row => row.overflow > 0 || row.errors.length || row.arrowGlyphs.length || row.contrast.length)) process.exitCode = 1;
+  // More than eight text sizes on one screen means there is no working type system.
+  if (results.some(row => row.overflow > 0 || row.errors.length || row.arrowGlyphs.length || row.contrast.length ||
+    row.missingAlt.length || row.fontSizes.length > 8)) process.exitCode = 1;
 }
 run(process.argv.slice(2)).catch(error => {
   console.error(error.message);

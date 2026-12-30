@@ -65,11 +65,20 @@ try {
   const dark = spawnSync(process.execPath, [cli, pathToFileURL(sample).href, '--scheme=dark'], { encoding:'utf8', timeout:90000 });
   assert.equal(dark.status, 1);
   assert.ok(JSON.parse(dark.stdout).every(row => row.scheme === 'dark' && row.contrast.some(hit => hit.element === 'p')));
+  // Images without alt text and pages with more than eight text sizes fail.
+  writeFileSync(sample, `<!doctype html><title>Images and type</title>
+    <img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" width="40" height="40">
+    <img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="" width="40" height="40">
+    ${[10, 12, 14, 16, 18, 20, 24, 28, 32, 40].map(size => `<p style="font-size:${size}px">Size ${size}</p>`).join('')}`);
+  const loose = check(sample, 1).find(row => row.width === 390);
+  assert.deepEqual(loose.missingAlt.map(hit => hit.element), ['img']);
+  assert.equal(loose.fontSizes.length, 10);
   const passed = check(join(__dirname, '../skills/scrumptious-ui/assets/reference.html'), 0);
   assert.equal(passed.length, 22);
   assert.ok(passed.every(row => row.overflow === 0 && !row.arrowGlyphs.length && row.errors.length === 0 &&
-    !row.contrast.length && !row.controlEdges.length && !row.smallTargets.length));
-  console.log('CLI detected isolated overflow, arrow glyphs, low contrast, faint control edges and small targets, and passed all 22 reference widths');
+    !row.contrast.length && !row.controlEdges.length && !row.smallTargets.length &&
+    !row.missingAlt.length && row.fontSizes.length <= 8));
+  console.log('CLI detected isolated overflow, arrow glyphs, low contrast, faint control edges, small targets, missing alt text and loose type scales, and passed all 22 reference widths');
 } finally {
   rmSync(directory, {recursive:true, force:true});
 }

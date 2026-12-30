@@ -10,12 +10,13 @@ Fix five things on a screen: how people move through it, how it uses space, how 
 
 Work in the project's own stack. React, shadcn/ui, Tailwind, Vue, Svelte and plain HTML all get the same rules. Change the project's components, theme and tokens instead of adding a parallel stylesheet.
 
-## Start every build with a grid and a type system
+## Start every build with a grid, a type system and a color system
 
-Before any screen gets styled, the project needs a shared responsive grid and a type system, stored as tokens in the form the project already uses. Reuse them when they work. Set them up when they don't exist.
+Before any screen gets styled, the project needs a shared responsive grid, a type system and a color system, stored as tokens in the form the project already uses. Reuse them when they work. Set them up when they don't exist.
 
 - **Grid:** one shell from 320px to wide desktop, with spans, gaps, margins and what happens at each width. Follow the [grid guide](references/grid.md).
-- **Type:** named roles from display to small, seven sizes or fewer, line heights and line length. Follow step 3 of the [visual design guide](references/visual.md#step-3-set-the-type-system).
+- **Type:** named roles from display to small, seven sizes or fewer, fitted to the kind of screen, with line heights and line length. Every piece of text uses a role. Follow step 3 of the [visual design guide](references/visual.md#step-3-set-the-type-system).
+- **Color:** one neutral and one accent scale from a published color system, with every pair passing WCAG 2.2 AA. Follow step 4 of the [visual design guide](references/visual.md#step-4-use-color-by-role).
 
 ## Decide what the work needs
 
@@ -49,10 +50,18 @@ Never add an arrow to a link, button, heading, breadcrumb, menu, table header, p
 - Show state in words. Use “Show details” and “Hide details” with `aria-expanded`. Show the sort direction in text and set `aria-sort` on the header.
 - Flag arrows in an audit. In a revision, remove them at the source and keep the action, focus, keyboard behavior and accessible name. Leave native controls and user data alone.
 
+## Never use eyebrows
+
+Never put a small label above a heading: no kicker text, uppercase category tags, pills, numbers such as “01” or section names in small caps. The heading says what the section is. Remove eyebrows you find, and keep any fact they held in the heading or the text below it.
+
+## Every image gets alt text
+
+Give every image alt text by default that says why it's there, including product photos, avatars, logos and charts. Use `alt=""` only for a purely decorative image.
+
 ## Check the result
 
 1. Open the finished page on a phone and a desktop. Use the widths and checks in the [layout guide](references/layout.md#step-7-test-the-result).
-2. Run the [layout checker](scripts/check-layout.cjs). It reports overflow, arrows, low contrast, faint control edges and small targets. Run it with `--scheme=dark` too when there is a dark theme.
+2. Run the [layout checker](scripts/check-layout.cjs). It reports overflow, arrows, low contrast, missing alt text, more than eight text sizes, faint control edges and small targets. Run it with `--scheme=dark` too when there is a dark theme.
 3. Finish the main task as a real person would, with a mouse and then with the keyboard alone. Leave a required field empty, enter something wrong, go back and complete it.
 4. Compare the page with the original. List any fact, link or feature that disappeared, and put it back unless the owner approved the cut.
 5. Report what changed, which style option you chose and why, what you measured, what you couldn't check and what the owner needs to decide.

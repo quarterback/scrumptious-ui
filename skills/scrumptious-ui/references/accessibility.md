@@ -25,7 +25,7 @@ Component libraries built on Radix, React Aria, Headless UI or Bits UI are acces
 | Text spacing | Nothing clips when people increase line, letter and word spacing. | 1.4.12 |
 | Structure | One H1, headings in order, landmarks for header, nav, main and footer, lists marked as lists. | 1.3.1, 2.4.6 |
 | Names | Every control has a visible label, and its accessible name contains that label. Icon buttons have a name. | 2.5.3, 4.1.2 |
-| Images | Informative images have alt text that gives their purpose. Decorative images have empty alt text. | 1.1.1 |
+| Images | Every image has alt text by default that gives its purpose. Only a purely decorative image gets empty alt text, `alt=""`. | 1.1.1 |
 | Forms | Labels and instructions sit next to their fields. Errors say what went wrong and how to fix it, sit next to the field and get announced. | 3.3.1, 3.3.2, 3.3.3 |
 | Repeated entry | Nobody types the same information twice in one process unless it's for security. | 3.3.7 |
 | Sign in | Signing in never depends on solving a puzzle or recalling a password with no way to paste it. | 3.3.8 |
@@ -35,7 +35,7 @@ Component libraries built on Radix, React Aria, Headless UI or Bits UI are acces
 
 ## Test it
 
-1. Run the [layout checker](../scripts/check-layout.cjs). It fails the run when rendered text misses its contrast ratio, and it lists control edges under 3:1 and targets under 24px. A background image or gradient behind text can't be measured, so the checker counts those and you check them by eye. Run it again with `--scheme=dark` for a dark theme.
+1. Run the [layout checker](../scripts/check-layout.cjs). It fails the run when rendered text misses its contrast ratio or an image has no alt attribute, and it lists control edges under 3:1 and targets under 24px. A background image or gradient behind text can't be measured, so the checker counts those and you check them by eye. Run it again with `--scheme=dark` for a dark theme.
 2. Put the mouse away and complete the main task with Tab, Shift+Tab, Enter, Space, the arrow keys and Escape. Watch the focus ring the whole way.
 3. Zoom to 200% and narrow the window to 320px. Check that nothing overlaps, clips or disappears.
 4. Leave a required field empty and submit. Check that the error names the field, says how to fix it and moves focus or gets announced.
