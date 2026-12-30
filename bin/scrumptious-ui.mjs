@@ -23,7 +23,9 @@ if (has('--help', '-h')) {
   npx scrumptious-ui -y                  Skip the questions
 
 Skills: interface-editing, information-architecture, ux-writing
-Other options go to the skills CLI, such as --agent claude-code.`);
+The installer passes options such as --agent <name> to the skills CLI.
+If your agent isn’t listed, see the manual setup instructions at
+https://github.com/quarterback/scrumptious-ui#use-the-skills-with-other-agents`);
   process.exit(0);
 }
 

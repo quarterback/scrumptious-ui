@@ -1,7 +1,7 @@
 {
   "name": "scrumptious-ui",
   "version": "0.2.0",
-  "description": "Scrumptious UI design skills for Claude Code, Codex and Cursor. Fix wasted space, simplify navigation and write clearer interface copy.",
+  "description": "Three UI design skills for coding agents. Fix wasted space, simplify navigation and write clearer interface copy.",
   "license": "CC0-1.0",
   "bin": {
     "scrumptious-ui": "bin/scrumptious-ui.mjs"

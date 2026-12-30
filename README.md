@@ -1,8 +1,8 @@
 # <img src="assets/scrumptious-ui.png" alt="Scrumptious UI" width="420">
 
-Three free UI design skills for Claude Code, Codex and Cursor.
+Scrumptious UI gives your coding agent three free design skills to fix layouts that waste space, simplify navigation and write clearer interface copy.
 
-Use Scrumptious UI to fix layouts that waste space, simplify navigation and write clearer interface copy. Install one skill for a specific problem or combine all three to review a website or app.
+Use one skill or all three. They work with any agent that supports the [Agent Skills format](https://agentskills.io/specification). Claude Code, Codex and Cursor are examples. You can also [share the instructions](#use-the-skills-with-other-agents) with an agent that reads project files.
 
 | Skill | When to use it | What to check |
 | --- | --- | --- |
@@ -10,11 +10,11 @@ Use Scrumptious UI to fix layouts that waste space, simplify navigation and writ
 | [Information architecture](skills/information-architecture/SKILL.md) | A restaurant hides its dinner menu under “Explore” and “Food & drink.” | Can diners open the menu in one click and see when the restaurant serves dinner? |
 | [UX writing](skills/ux-writing/SKILL.md) | A plan advertises $12 a month but charges for a year at checkout. | Does the button say “Pay $144 today” when that’s what the customer will pay? |
 
-[Try the three website examples](https://ronbronson.design/scrumptious/) and switch between the original and revised designs. The examples use fictional businesses.
+[Compare the original and revised coffee shop checkout](https://ronbronson.design/scrumptious/). Switch between the three skills to see how the order summary fits on a phone, when the billing fields appear and how the form explains missing information.
 
 ## Install
 
-Run this command in your project directory. It installs all three skills and asks which agents you use.
+Run this command in your project directory to install all three skills. Choose your agents when prompted.
 
 ```sh
 npx scrumptious-ui
@@ -28,7 +28,18 @@ npx scrumptious-ui --skill information-architecture
 npx scrumptious-ui --skill ux-writing
 ```
 
-Add `-g` to install a skill across projects. If you already use these skills, their individual names haven’t changed.
+Add `-g` to install a skill across projects. The installer uses the [skills CLI](https://skills.sh/docs/cli) to put the files where each supported agent looks for them.
+
+### Use the skills with other agents
+
+If the installer doesn’t list your agent, choose a folder from [skills/](skills/). Copy the whole folder so the guides and tools stay with `SKILL.md`.
+
+- If your agent has a skills directory, copy the folder there.
+- If your agent can read project files, copy the folder into your project and tell the agent which file to read.
+
+For example, if you copied `skills/ux-writing/` into your project, try this prompt.
+
+> Read `skills/ux-writing/SKILL.md` and use it to review the checkout form. For each error message, show the current wording, explain what the customer needs to know and suggest a replacement.
 
 ## Try it on your site
 
@@ -78,7 +89,7 @@ For longer documents, use [Prosekeep](https://github.com/quarterback/prosekeep) 
 
 ### Scope
 
-Once installed, the skill triggers when an agent is asked to write or review interface text. Each finding gives the current wording, the problem and a suggested replacement. Project conventions take precedence where sources differ. A copy review cannot certify accessibility or legal compliance.
+Ask your agent to use the UX writing skill when you write or review interface text. Each finding gives the current wording, the problem and a suggested replacement. Project conventions take precedence where sources differ. A copy review cannot certify accessibility or legal compliance.
 
 ## Practice without an agent
 
