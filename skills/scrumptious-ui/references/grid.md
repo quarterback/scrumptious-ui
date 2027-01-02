@@ -36,12 +36,8 @@ Render representative components, difficult records and relevant states in the w
 
 ## Run the optional check
 
-From a project with Playwright and Chromium available, run the installed skill's script with a trusted local page. Replace the script path as needed.
+Follow [Run the page checker](checker.md) to save the original measurements, review a page and compare two versions. The checker opens the page in a fresh browser session at each size. Confirm that the intended page loaded. Check signed-in views and resize an open page separately.
 
-```sh
-node skills/scrumptious-ui/scripts/check-layout.cjs http://localhost:3000/standings --breaks=640,920 --out=/tmp/standings-review
-```
-
-The defaults include the grid transitions, adjacent widths, intermediate samples, 320 and 390. Supply project breakpoints to add probes. Set CHROMIUM_PATH for a system browser. Add `--scheme=dark` to check a dark theme. The script prints JSON and exits 1 for document overflow, page exceptions, arrow glyphs, text below its WCAG contrast ratio, images without alt text or more than eight text sizes, and 2 for a setup failure. Each result lists `arrowGlyphs` by frame, element and source, `contrast` with the measured ratio and colors, `controlEdges` under 3:1, `smallTargets` under 24px, `missingAlt`, the page's `fontSizes`, `longHeadings` that wrap past three lines and a count of `unknownBackgrounds` where an image or gradient sits behind text. Check SVGs, decorative borders, images, icon fonts and states that require interaction by eye. The optional output directory receives viewport screenshots. Use disposable data and keep private screenshots out of source control. The tool opens a fresh browser context and reloads the URL for each sample. Confirm the intended view loaded. Test authenticated states and continuous resizing separately.
+Review controls under 24 pixels, field edges with contrast below 3:1 and headings that wrap past three lines. Check text over images or gradients by eye. Inspect icons, borders and states that appear only after someone uses a control.
 
 Inspect narrow controls, sticky elements, long translations, negative numbers, unusually large values and missing data. Check 200% text manually. Verify keyboard reach and local scrolling. A page can hide clipped content and still report zero overflow. Record any untested conditions.

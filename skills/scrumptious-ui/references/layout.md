@@ -33,7 +33,7 @@ Start from that form. A screen can be compact and still fail because it looks li
 
 ## Step 3: Mark what each element contributes
 
-For existing screens, capture the baseline at 1440 by 900 and at the narrowest supported width. For a new screen, review the proposed elements. For every visible element, write what a person would no longer know or be able to do if it disappeared. Cut it if the answer is nothing.
+Before editing, [review the original page](review.md) at 1440 by 900, 390 by 844 and the narrowest supported width. Name the first decision and list each fact someone needs to make it. Save the measurements and record which actions you tried. For a new screen, review the proposed elements. For every visible element, write what a person would no longer know or be able to do if it disappeared. Cut it if the answer is nothing.
 
 Cut these unless you can state a specific reason to keep them:
 
@@ -104,6 +104,7 @@ Compare at 1440 by 900 and report relevant changes plus the worst narrow-width r
 
 - Rows or records visible without scrolling.
 - Distance from the top to the first useful item.
+- How far someone must scroll to see the last fact they need for the first decision. Note any extra steps and whether they can see the facts together. Check on a phone and a computer. Report missing information separately.
 - Page height.
 - Number of boxes and dividing lines.
 - Number of buttons at primary strength.
@@ -121,7 +122,7 @@ Fix what fails and render again.
 
 ## Step 8: Report
 
-Show available before and after views using safe data. Name the tested build, widths, failures, fixes and limits. List what became easier to see, what became easier to do, and what was removed with its reason. Name anything the owner needs to decide.
+Use the [page review and after-action review](review.md) examples. Show available before and after views using safe data. Name the tested build, widths, failures, fixes and limits. List what became easier to see, what became easier to do, and what was removed with its reason. Name anything the owner needs to decide.
 
 When the owner rejects a screen, save the picture and the reason in `docs/ui-decisions.md`. Do the same for approvals. Read that file before the next screen.
 

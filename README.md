@@ -1,6 +1,12 @@
 # <img src="assets/scrumptious-ui.png" alt="Scrumptious UI" width="420">
 
-Scrumptious UI is an open-source UI design skill for AI coding agents. It helps your agent fix layouts that waste space, simplify navigation, give a site its own fonts and colors, write clearer interface copy and meet WCAG 2.2 AA. It works in React, shadcn/ui, Tailwind, Vue, Svelte or plain HTML.
+Scrumptious UI helps you review and improve a website or app with an AI assistant. Give it a page and a task someone needs to finish.
+
+> Use Scrumptious UI to review the hotel booking page. Can guests see the total price before they choose a room? Check on a phone and a computer. Show me what you found before you change anything.
+
+A page can fit on a phone and still hide the price below a long list of room details. Scrumptious UI helps you find the last piece of information a guest needs to decide. After a change, you can check whether the price is easier to find and whether guests can still save a room.
+
+[How to review a page](skills/scrumptious-ui/references/review.md) walks through an example. You can follow it with just a browser.
 
 | What it improves | Example | What to check |
 | --- | --- | --- |
@@ -14,7 +20,7 @@ Scrumptious UI is an open-source UI design skill for AI coding agents. It helps 
 
 ## Install
 
-Run this command in your project directory. Choose your agents when prompted.
+If you use a coding assistant, ask it to install the Scrumptious UI skill from this repository. To install it yourself, open a terminal in your project folder and run this command. Choose your assistant when the installer asks.
 
 ```sh
 npx scrumptious-ui
@@ -22,13 +28,13 @@ npx scrumptious-ui
 
 Add `-g` to use Scrumptious UI across projects.
 
-Then ask for it by name.
+Then ask your assistant to use it by name.
 
 > Use Scrumptious UI to improve this page. Keep all the facts and features.
 
 ## Compatibility
 
-Scrumptious UI works with any coding agent that supports the [Agent Skills format](https://agentskills.io/specification). Examples include Claude Code, Codex and Cursor.
+Scrumptious UI is open source. It works with React, shadcn/ui, Tailwind, Vue, Svelte and plain HTML. You can use it with any coding agent that supports the [Agent Skills format](https://agentskills.io/specification). Examples include Claude Code, Codex and Cursor.
 
 If the installer doesn’t list your agent, copy the [skills/scrumptious-ui/](skills/scrumptious-ui/) folder into your agent’s skills directory. Keep the folder intact so the guides and tools stay with the `SKILL.md` file.
 
@@ -60,17 +66,24 @@ node .claude/skills/scrumptious-ui/scripts/style.cjs
 
 It seeds itself from the project name, so a project always gets the same three options. Each option has two color systems, a neutral and one accent, with light and dark themes. It adds a font pairing from more than 80 free fonts on Fontshare and Fontsource and a seven size type scale fitted to the kind of screen. Every text color passes WCAG 2.2 AA, and the report shows each ratio. Pass `--brand=#RRGGBB` to keep an existing brand color. Print one option for your stack with `--option=2` and `--format=css`, `shadcn`, `tailwind` or `tokens`. Your agent chooses the option that suits the project, or asks you.
 
-## Check a layout
+## Get a written report
 
-The [grid guide](skills/scrumptious-ui/references/grid.md) covers shared grid primitives, content widths, conflict resolution and manual checks. Open [the component reference](skills/scrumptious-ui/assets/reference.html) with its adjacent stylesheet to inspect the defaults. To run the optional checker from a clone of this repository, install Playwright and Chromium. Substitute your page URL and breakpoints below.
+Ask your assistant to save a page review before making changes and an after-action review afterward. See the [sample page review](docs/examples/page-review.md) and [after-action review](docs/examples/after-action-review.md) for a fictional hotel. The second version makes the price easier to find but leaves out two actions.
+
+You can also run the checker yourself if your project has Playwright and Chromium.
 
 ```sh
-node skills/scrumptious-ui/scripts/check-layout.cjs http://localhost:3000/rooms --breaks=680 --out=/tmp/rooms-review
+npx scrumptious-ui check http://localhost:3000/rooms --report=review.md --save=before.json
+npx scrumptious-ui check http://localhost:3000/rooms --compare=before.json --aar=changes.md
 ```
 
-The checker reports page overflow, browser exceptions, arrow glyphs, text below its WCAG contrast ratio, images without alt text, pages with more than eight text sizes, faint form control edges and click targets under 24 pixels. Add `--scheme=dark` to check a dark theme. Scrumptious UI uses labels such as “Back to results” and “Next page” instead of arrows. A clipped name, a missing action or a broken return path still requires inspection. For repository checks with Playwright installed, run `node tests/layout.cjs` and `node tests/checker.cjs`. Run `node tests/style.cjs` to check the generator. Set `CHROMIUM_PATH` to use an existing Chromium executable.
+Run the first command on the original page. After you edit the page, run the second command. Read `review.md` and `changes.md` in a text editor. The checker uses `before.json` to compare the pages.
 
-## UX writing
+[Run the page checker](skills/scrumptious-ui/references/checker.md) explains how to install the tools, choose what to measure and decide which problems block release. The [grid guide](skills/scrumptious-ui/references/grid.md) and [example page](skills/scrumptious-ui/assets/reference.html) show how the layout works at different screen sizes.
+
+To test a repository checkout, run `node tests/checker.cjs`, `node tests/review.cjs`, `node tests/layout.cjs`, `node tests/style.cjs` and `node tests/starter.cjs`.
+
+## Write buttons and error messages
 
 Suppose a form accepts only PDF files. Someone tries to upload a photo and sees “Invalid file.” The skill can suggest a message that explains how to fix the problem, such as “Save your photo as a PDF and upload it again.”
 
@@ -94,7 +107,7 @@ For longer documents, use [Prosekeep](https://github.com/quarterback/prosekeep) 
 | [Microcopy](skills/scrumptious-ui/references/microcopy.md) | Patterns for hesitation points, field clarification, error messages, empty states, commitment transparency, compliance copy and accessibility. |
 | [UI verbs](skills/scrumptious-ui/references/ui-verbs.md) | Verbs and instructions for describing one action at a time. |
 
-### Scope
+### What a writing review covers
 
 Each finding gives the current wording, the problem and a suggested replacement. Project conventions take precedence where sources differ. A copy review cannot certify legal compliance, and an automated check cannot certify accessibility on its own.
 

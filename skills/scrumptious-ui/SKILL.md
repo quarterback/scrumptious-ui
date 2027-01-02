@@ -1,6 +1,6 @@
 ---
 name: scrumptious-ui
-description: "Design, review or fix a web page or app screen with Scrumptious UI. Use for UI and UX design, responsive grids, typography, color palettes, accessibility and WCAG contrast, wasted space, clutter, generic AI design, navigation, menus, user flows, forms, checkout, dashboards, tables, button labels, error messages and other interface text. Works with React, shadcn/ui, Tailwind, Vue, Svelte or plain HTML. Checks the finished screen in a browser."
+description: "Design, review or fix a web page or app screen with Scrumptious UI. Use for UI and UX design, responsive grids, typography, color palettes, accessibility and WCAG contrast, wasted space, clutter, generic AI design, navigation, menus, user flows, forms, checkout, dashboards, tables, button labels, error messages and other interface text. Works with React, shadcn/ui, Tailwind, Vue, Svelte or plain HTML. Checks the finished screen in a browser and writes a page review or an after-action review."
 license: CC0-1.0
 ---
 
@@ -9,6 +9,12 @@ license: CC0-1.0
 Fix five things on a screen: how people move through it, how it uses space, how it looks, what it says and whether everyone can use it. Keep every fact and feature unless the owner agrees to cut it.
 
 Work in the project's own stack. React, shadcn/ui, Tailwind, Vue, Svelte and plain HTML all get the same rules. Change the project's components, theme and tokens instead of adding a parallel stylesheet.
+
+## Start with the person using the page
+
+Ask what someone needs to decide first. On a booking page, can a guest afford the room? Find the dates, availability and total price. Check how far the guest has to scroll or what they must open to see the last detail they need.
+
+For a review or revision, follow [How to review a page](references/review.md). Save the original measurements before editing. Use [the checker instructions](references/checker.md) to name the facts and controls in everyday language. Use temporary files for an audit unless the person asks you to save a report. If you can't open the page, say what you could inspect and leave measurements out.
 
 ## Start every build with a grid, a type system and a color system
 
@@ -63,5 +69,6 @@ Give every image alt text by default that says why it's there, including product
 1. Open the finished page on a phone and a desktop. Use the widths and checks in the [layout guide](references/layout.md#step-7-test-the-result).
 2. Run the [layout checker](scripts/check-layout.cjs). It reports overflow, arrows, low contrast, missing alt text, more than eight text sizes, faint control edges and small targets. Run it with `--scheme=dark` too when there is a dark theme.
 3. Finish the main task as a real person would, with a mouse and then with the keyboard alone. Leave a required field empty, enter something wrong, go back and complete it.
-4. Compare the page with the original. List any fact, link or feature that disappeared, and put it back unless the owner approved the cut.
-5. Report what changed, which style option you chose and why, what you measured, what you couldn't check and what the owner needs to decide.
+4. Compare the page with the original using the same data, screen sizes and theme. Try any action that moved, disappeared or became unavailable. Restore missing facts, links and features unless the owner approved the cut. Leave the review open if you can't explain a loss.
+5. Write a page review for an audit. After a revision, use the saved comparison to write an after-action review. Report the first decision, what changed and why, what still works, what remains uncertain and what to try next. Distinguish tests you ran from tests someone else reported. Only list a test under `--tested` if someone actually performed it.
+6. Use AP style and the federal plain language guidelines. Lead with what someone can do. Name the button or field, explain the consequence and give a next step. Define technical terms as you use them. Keep implementation details and the reason for a style choice available for people who need them. State what the owner needs to decide.

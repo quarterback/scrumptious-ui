@@ -3,6 +3,10 @@
 const { createRequire } = require('node:module');
 const { mkdir } = require('node:fs/promises');
 const path = require('node:path');
+const inventory = require('./inventory.cjs');
+const { options, help } = require('./policy.cjs');
+const { readBaseline, snapshot, compare } = require('./compare.cjs');
+const { publishResults, save } = require('./reports.cjs');
 
 // Runs inside each rendered frame. Report locations without copying page text.
 function findArrowGlyphs() {
@@ -161,32 +165,22 @@ function findAccessIssues() {
   return { contrast, unknown: unknown.length, edges, targets, images, sizes: [...sizes].sort((a, b) => a - b), headings };
 }
 
-async function run([target, ...options]) {
-  if (!target) throw Error('Provide a local page URL, optionally --breaks=640,920, --out=directory and --scheme=dark');
+async function run([target, ...args]) {
+  if (target === '--help' || target === '-h' || args.includes('--help')) return console.log(help);
+  if (!target) throw Error('Provide a page URL. Run check --help for examples.');
   const url = new URL(target);
   if (!['http:', 'https:', 'file:'].includes(url.protocol)) throw Error('Use http, https or file');
-  const widths = new Set([320, 390, 540, 896, 1152, 1360, 1600]);
-  const breaks = [768, 1024, 1280, 1440];
-  let out;
-  let scheme = 'light';
-  for (const option of options) {
-    if (option.startsWith('--out=') && option.length > 6) out = option.slice(6);
-    else if (option === '--scheme=dark' || option === '--scheme=light') scheme = option.slice(9);
-    else if (/^--breaks=\d+(,\d+)*$/.test(option)) breaks.push(...option.slice(9).split(',').map(Number));
-    else throw Error('Unknown or invalid option ' + option);
-  }
-  for (const width of breaks) {
-    if (width < 2 || width > 8192) throw Error('Use a breakpoint from 2 to 8192');
-    for (const delta of [-1, 0, 1]) widths.add(width + delta);
-  }
+  const opts = options(args);
+  const { out, scheme, screens, components, decision } = opts;
+  const baseline = readBaseline(opts.compare, opts);
   if (out) await mkdir(out, { recursive: true });
   const project = createRequire(path.resolve('package.json'));
   const { chromium } = project('playwright');
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
   const results = [];
   try {
-    for (const width of [...widths].sort((a, b) => a - b)) {
-      const page = await browser.newPage({ viewport: { width, height: 900 }, colorScheme: scheme });
+    for (const { width, height } of screens) {
+      const page = await browser.newPage({ viewport: { width, height }, colorScheme: scheme });
       page.setDefaultTimeout(15000);
       const errors = [];
       page.on('pageerror', error => errors.push(error.message));
@@ -197,10 +191,13 @@ async function run([target, ...options]) {
         const root = document.documentElement;
         return { title: document.title, overflow: root.scrollWidth - root.clientWidth, height: root.scrollHeight };
       });
-      const arrowGlyphs = [];
+      const arrowGlyphs = [], controls = [], positions = [];
       const access = { contrast: [], unknownBackgrounds: 0, controlEdges: [], smallTargets: [], missingAlt: [], fontSizes: [], longHeadings: [] };
       for (const [frame, context] of page.frames().entries()) {
         for (const hit of await context.evaluate(findArrowGlyphs)) arrowGlyphs.push({ frame, ...hit });
+        const items = await context.evaluate(inventory, { components, facts: frame === 0 && decision ? decision.facts : {} });
+        controls.push(...items.controls.map(item => ({frame,...item})));
+        positions.push(...items.positions);
         const found = await context.evaluate(findAccessIssues);
         access.contrast.push(...found.contrast.map(hit => ({ frame, ...hit })));
         access.controlEdges.push(...found.edges.map(hit => ({ frame, ...hit })));
@@ -210,19 +207,18 @@ async function run([target, ...options]) {
         // The type system belongs to the page itself, so only the top frame counts.
         if (frame === 0) { access.fontSizes = found.sizes; access.longHeadings = found.headings; }
       }
-      if (out) await page.screenshot({ path: path.join(out, width + '.png') });
-      results.push({ width, scheme, ...metrics, arrowGlyphs, ...access, errors });
+      if (out) await page.screenshot({ path: path.join(out, (opts.viewport ? width + 'x' + height : width) + '.png') });
+      results.push({ width, viewportHeight:height, scheme, controls, positions, ...metrics, arrowGlyphs, ...access, errors });
       await page.close();
     }
   } finally {
     await browser.close();
   }
-  console.log(JSON.stringify(results, null, 2));
-  // More than eight text sizes on one screen means there is no working type system.
-  if (results.some(row => row.overflow > 0 || row.errors.length || row.arrowGlyphs.length || row.contrast.length ||
-    row.missingAlt.length || row.fontSizes.length > 8)) process.exitCode = 1;
+  const comparison = compare(results, baseline, opts);
+  if (opts.save) await save(opts.save, JSON.stringify(snapshot(results,opts), null, 2));
+  await publishResults(results, opts, comparison);
 }
 run(process.argv.slice(2)).catch(error => {
-  console.error(error.message);
+  console.error(error.message.includes("Cannot find module 'playwright'") ? 'Install Playwright in the project and run npx playwright install chromium.' : error.message);
   process.exitCode = 2;
 });

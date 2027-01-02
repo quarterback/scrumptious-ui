@@ -10,6 +10,14 @@ const root = fileURLToPath(new URL('..', import.meta.url)).replace(/[\\/]$/, '')
 const args = process.argv.slice(2);
 const has = (...names) => args.some(arg => names.includes(arg.split('=')[0]));
 
+if (args[0] === 'check') {
+  const script = fileURLToPath(new URL('../skills/scrumptious-ui/scripts/check-layout.cjs', import.meta.url));
+  const check = args.slice(1);
+  if (!check.some(arg => arg.startsWith('--format='))) check.push('--format=text');
+  const result = spawnSync(process.execPath, [script, ...check], { stdio: 'inherit' });
+  process.exit(result.status ?? 2);
+}
+
 if (has('--version', '-v')) {
   console.log(JSON.parse(readFileSync(root + '/package.json', 'utf8')).version);
   process.exit(0);
@@ -20,6 +28,7 @@ if (has('--help', '-h')) {
   npx scrumptious-ui      Install Scrumptious UI in this project
   npx scrumptious-ui -g   Install Scrumptious UI for every project
   npx scrumptious-ui -y   Skip the questions
+  npx scrumptious-ui check --help   Review a local page with Playwright
 
 The installer passes options such as --agent <name> to the skills CLI.
 If your agent isn’t listed, see the manual setup instructions at
